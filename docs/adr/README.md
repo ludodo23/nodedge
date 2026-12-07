@@ -1,0 +1,147 @@
+# Architecture Decision Records
+
+Accepted = direction explicitly endorsed; Proposed = implementation choice for review. Each record captures decision and trade-offs; supersede rather than silently rewrite.
+
+## ADR-0001 — Evolution of the fork
+
+**Status:** Accepted
+
+**Decision and context:** Preserve upstream history and incrementally extract reusable components rather than rewrite.
+
+**Alternatives and consequences:** A rewrite would simplify boundaries but lose working features; regression fixtures are mandatory.
+
+## ADR-0002 — Python and Qt
+
+**Status:** Proposed
+
+**Decision and context:** Retain Python and PySide6 for application and GUI; keep native computation outside GUI.
+
+**Alternatives and consequences:** Avoids a C++ GUI rewrite; audit supported Python and Qt versions.
+
+## ADR-0003 — PDM
+
+**Status:** Accepted
+
+**Decision and context:** Use PDM, pyproject.toml and committed lockfile; migrate packaging and CI together.
+
+**Alternatives and consequences:** Compared with pip requirements, reproducibility improves; validate resources and entry points.
+
+## ADR-0004 — Modular architecture
+
+**Status:** Proposed
+
+**Decision and context:** Use domain, application, GUI and adapter layers with inward dependencies.
+
+**Alternatives and consequences:** Avoids tightly coupled monolith; requires explicit contracts.
+
+## ADR-0005 — Headless core
+
+**Status:** Proposed
+
+**Decision and context:** Extract graph and execution contracts from Qt Node/Block/Scene.
+
+**Alternatives and consequences:** Enables CLI and tests; preserve legacy adapters.
+
+## ADR-0006 — Plugins
+
+**Status:** Proposed
+
+**Decision and context:** Use versioned entry points and registries; no hard-coded Astro dependency.
+
+**Alternatives and consequences:** Avoids monolithic registry; trusted code and compatibility checks required.
+
+## ADR-0007 — Four workspaces
+
+**Status:** Accepted
+
+**Decision and context:** Model Designer, Panel Designer, Simulation Studio and Data Analyzer.
+
+**Alternatives and consequences:** Shared project and services rather than four independent applications.
+
+## ADR-0008 — Three execution modes
+
+**Status:** Accepted
+
+**Decision and context:** Reactive dataflow, explicit workflow/batch and time/event-driven simulation.
+
+**Alternatives and consequences:** Exact semantics are proposed; separate scheduling from deployment and interactive panels.
+
+## ADR-0009 — Native interoperability
+
+**Status:** Proposed
+
+**Decision and context:** Separate Astro bindings using pybind11/scikit-build-core and Conan/CMake.
+
+**Alternatives and consequences:** Prefer bindings over rewriting algorithms; test ownership, GIL and ABI.
+
+## ADR-0010 — Scientific types
+
+**Status:** Proposed
+
+**Decision and context:** Use extensible types with units, shape, frame and epoch metadata.
+
+**Alternatives and consequences:** Explicit conversions instead of implicit coercion; validation required.
+
+## ADR-0011 — Declarative components
+
+**Status:** Proposed
+
+**Decision and context:** Versioned descriptors define ports, parameters and capabilities independently of instances.
+
+**Alternatives and consequences:** Generate forms and blocks; migration required when descriptors change.
+
+## ADR-0012 — Data binding
+
+**Status:** Proposed
+
+**Decision and context:** Use stable endpoint paths and explicit validated commands; read-only by default.
+
+**Alternatives and consequences:** Avoid direct widget coupling and arbitrary expressions.
+
+## ADR-0013 — Runtime adapters
+
+**Status:** Proposed
+
+**Decision and context:** Separate execution contracts from in-process, subprocess and remote deployment.
+
+**Alternatives and consequences:** Kernel owns clock; remote deferred until local contracts stabilize.
+
+## ADR-0014 — ECSS SMP
+
+**Status:** Accepted
+
+**Decision and context:** Target external SMP kernels via catalogue/configuration and runtime adapters.
+
+**Alternatives and consequences:** No kernel rewrite; concrete protocol and compliance scope remain proposed.
+
+## ADR-0015 — Project persistence
+
+**Status:** Proposed
+
+**Decision and context:** Versioned project directory, functional graph separate from layout, atomic saves.
+
+**Alternatives and consequences:** Git-friendly diffs; migrate legacy formats.
+
+## ADR-0016 — Reproducibility
+
+**Status:** Proposed
+
+**Decision and context:** Record versions, inputs, configuration, seed and solver in run manifests.
+
+**Alternatives and consequences:** Results may be large; external storage and tolerances need validation.
+
+## ADR-0017 — Quality
+
+**Status:** Proposed
+
+**Decision and context:** Ruff, Mypy, pytest, pytest-qt and CI; baseline before refactor.
+
+**Alternatives and consequences:** Incremental enforcement avoids blocking migration.
+
+## ADR-0018 — License and attribution
+
+**Status:** Proposed
+
+**Decision and context:** Retain MIT and original notices; add NOTICE and audit third-party assets.
+
+**Alternatives and consequences:** No relicensing without owner decision; upstream rights remain intact.
