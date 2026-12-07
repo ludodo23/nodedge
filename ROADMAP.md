@@ -1,0 +1,16 @@
+# Roadmap
+
+No dates are committed. Each milestone closes only after its exit criteria are met.
+
+| Milestone | Scope | Exit criteria |
+|---|---|---|
+| M0 Project Foundations | Docs, attribution, PDM, CI | Clean checkout installs, builds and runs baseline tests; license inventory |
+| M1 Headless Core | Graph, types, persistence, dataflow | Headless graph executes without Qt; legacy fixtures migrate |
+| M2 Plugin Ecosystem | SDK, descriptors, discovery | External example plugin loads and generates a component/editor |
+| M3 Astro Workbench | Native bindings and orbit demo | Reference propagation runs headlessly and plots reproducible results |
+| M4 Panel Designer | Widgets and binding | Saved custom panel controls a reference model and displays results |
+| M5 Simulation Runtime | Lifecycle, isolation, telemetry | Local and isolated runs support cancellation and result manifests; remote prototype subject to review |
+| M6 ECSS SMP Integration | Catalogue, assembly, adapter | Reference kernel scenario configured, executed and inspected; compliance scope documented |
+| M7 Production Readiness | Packaging, quality, docs | Release artifacts, regression tests and documented supported platforms |
+
+Dependencies: M0 → M1 → M2 → M3; M4 builds on M2; M5 contracts begin in M1 and mature after M3; M6 depends on M5; M7 follows validated integrations. See GitHub issues for work items.
