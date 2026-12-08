@@ -35,3 +35,10 @@ ui/
 upx
 venv/
 venv38/
+
+# PDM local environment
+.venv/
+.pdm-python
+.pdm-build/
+.pdm.toml
+__pypackages__/
