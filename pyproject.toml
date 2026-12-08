@@ -1,0 +1,86 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nodedge"
+version = "0.5.1"
+description = "Engineering and Simulation Workbench"
+readme = "README.md"
+requires-python = ">=3.10,<3.13"
+license = {file = "LICENSE"}
+authors = [{name = "Anthony De Bortoli"}]
+dependencies = [
+    "asammdf==7.3.18",
+    "coloredlogs==15.0.1",
+    "npTDMS==1.7.1",
+    "numpy==1.26.2",
+    "pandas==2.1.4",
+    "pyqtconsole==1.2.3",
+    "pyqtgraph==0.13.3",
+    "PySide6==6.6.1",
+    "PyYAML==6.0.1",
+    "scipy==1.11.4",
+    "tables==3.9.2",
+]
+
+[project.urls]
+Source = "https://github.com/ludodo23/nodedge"
+Issues = "https://github.com/ludodo23/nodedge/issues"
+
+[project.scripts]
+nodedge = "nodedge.__main__:main"
+
+[dependency-groups]
+test = [
+    "pytest==7.4.3", "pytest-cov==4.1.0", "pytest-mock==3.12.0",
+    "pytest-qt==4.2.0", "pytest-xdist==3.5.0",
+    "pytest-xvfb==3.0.0; sys_platform == 'linux'",
+]
+dev = [
+    "ruff>=0.9,<1", "mypy==1.7.1", "types-PyYAML==6.0.12.12",
+    "pre-commit==3.6.0", "black==23.12.0", "flake8==6.1.0",
+    "isort==5.13.1", "pydocstyle==6.3.0", "tox==4.11.4",
+    "bump2version==1.0.1", "Pillow==10.1.0", "pip-licenses==4.3.3",
+    "codecov==2.1.13",
+]
+docs = [
+    "Sphinx==7.2.6", "recommonmark==0.7.1",
+    "sphinx-autodoc-typehints==1.25.2", "sphinx-rtd-theme==2.0.0",
+]
+packaging = [
+    "check-manifest==0.49", "pyinstaller==6.3.0",
+    "readme-renderer==42.0", "twine==4.0.2", "wheel==0.42.0",
+]
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+include = ["nodedge*"]
+namespaces = false
+
+[tool.setuptools.package-data]
+"*" = ["*.qss"]
+
+[tool.setuptools.exclude-package-data]
+"*" = ["*/icons/*", "*.pyc"]
+
+[tool.pdm]
+distribution = true
+
+[tool.pdm.scripts]
+start = "python -m nodedge"
+test = {cmd = "pytest tests", env = {QT_QPA_PLATFORM = "offscreen", QT_API = "pyside6", PYTEST_QT_API = "pyside6"}}
+coverage = {cmd = "pytest tests --cov=nodedge --cov-report=term-missing", env = {QT_QPA_PLATFORM = "offscreen", QT_API = "pyside6", PYTEST_QT_API = "pyside6"}}
+lint = "ruff check nodedge tests"
+format = "ruff format nodedge tests"
+typecheck = "mypy -p nodedge -p tools"
+docs = "sphinx-build -b html docs_sphinx/source docs_sphinx/build"
+
+[tool.ruff]
+target-version = "py310"
+line-length = 88
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
