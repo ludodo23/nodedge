@@ -1,0 +1,38 @@
+# Regression baseline (#3)
+
+Status: pending first CI execution. No passing baseline is claimed.
+
+The PDM regression workflow runs the inherited pytest suite on Windows and Ubuntu, with Python 3.11 and 3.12. Tests and installation failures are blocking; Ruff and Mypy are diagnostic until inherited debt is classified. Qt uses offscreen mode; interactive GUI smoke tests remain manual.
+
+## Evidence
+
+For each matrix job, retain JUnit XML, coverage XML and the resolved lockfile when available. Record commit, OS, Python version, dependency resolution, collected/passed/failed/skipped counts and failure categories. Compare failures against the pre-migration commit using the original frozen requirements and pytest configuration; do not mark inherited failures as regressions without comparison.
+
+| Environment | Result |
+|---|---|
+| Windows / 3.11 | Pending |
+| Windows / 3.12 | Pending |
+| Ubuntu / 3.11 | Pending |
+| Ubuntu / 3.12 | Pending |
+
+## Local reproduction (PowerShell)
+
+```powershell
+pdm use 3.11
+pdm lock --check
+pdm sync -G test -G dev
+pdm run test --junitxml=pytest-results.xml --cov=nodedge --cov-report=xml
+pdm run lint
+pdm run typecheck
+```
+
+If no lockfile exists, generate one with pdm lock and review it before committing. CI temporarily resolves a lock in that case, explicitly warning that the run is not yet reproducible. Once a reviewed lock is committed, remove the fallback in a follow-up change.
+
+## Acceptance
+
+- CI executes on both target platforms.
+- Baseline failures and quality diagnostics are recorded and triaged.
+- No new regression is accepted without review.
+- A reviewed lockfile is committed for reproducible runs.
+
+No application source or inherited test expectations are changed by this PR.
