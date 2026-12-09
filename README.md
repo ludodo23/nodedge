@@ -19,7 +19,7 @@ The initial scientific integration will target [Astro](https://github.com/ludodo
 
 ## Status and development
 
-This is a roadmap, not a claim that the target features already exist. Existing visual modelling, Python code generation and Dats analysis are inherited from upstream. PDM is the chosen future development workflow; migration and validation are pending.
+This is a roadmap, not a claim that the target features already exist. Existing visual modelling, Python code generation and Dats analysis are inherited from upstream. PDM migration is in progress; see the [development workflow](docs/development/pdm.md). Lockfile and regression validation are pending.
 
 - [Vision](VISION.md)
 - [Architecture](ARCHITECTURE.md)
