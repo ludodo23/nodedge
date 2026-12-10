@@ -4,7 +4,7 @@ Status: preliminary repository audit; not legal clearance for distribution.
 
 ## Inherited source
 
-LICENSE contains MIT, copyright (c) 2020 Nodedge. AUTHORS.rst credits Anthony De Bortoli and Enrica Soria. Preserve LICENSE, AUTHORS.rst, NOTICE.md, source-level notices and Git history. New fork contributions remain MIT unless explicitly decided otherwise. No relicensing is performed.
+The original LICENSE contained MIT, copyright (c) 2020 Nodedge; it is preserved in LICENSES/MIT.txt. AUTHORS.rst credits Anthony De Bortoli and Enrica Soria. Preserve LICENSE, AUTHORS.rst, NOTICE.md, source-level notices and Git history. The maintainer approved CeCILL-C 1.0 for the derivative in ADR-0019. Existing MIT grants and third-party rights remain intact.
 
 ## Direct runtime dependencies
 
