@@ -24,13 +24,6 @@ lightPaletteFilePath = os.path.join(
     os.path.dirname(__file__), "../resources/palette/light_palette.yml"
 ).replace("\\", "/")
 
-blackIconsFilePath = os.path.join(
-    os.path.dirname(__file__), "../resources/black_icons/"
-).replace("\\", "/")
-
-whiteIconsFilePath = os.path.join(
-    os.path.dirname(__file__), "../resources/white_icons/"
-).replace("\\", "/")
 
 
 class ApplicationStyler:
@@ -61,11 +54,9 @@ class ApplicationStyler:
         if palette == "Dark":
             with open(darkPaletteFilePath, "r") as file:
                 colors = yaml.safe_load(file)
-            iconPath = whiteIconsFilePath
         else:
             with open(lightPaletteFilePath, "r") as file:
                 colors = yaml.safe_load(file)
-            iconPath = blackIconsFilePath
 
         p = QApplication.palette()
         dark = QColor(colors["dark"])
@@ -103,7 +94,6 @@ class ApplicationStyler:
         loadStyleSheet(
             # os.path.join(os.path.dirname(__file__), "qss/calculator-dark.qss"),
             self.styleSheetFilename,
-            iconPath=iconPath,
             fontSize=font,
         )
 

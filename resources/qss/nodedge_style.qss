@@ -65,22 +65,22 @@ background:palette(highlight);
 }
 
 QMdiArea QTabBar,QTabBar::close-button{
-image:url("resources/white_icons/close_window.png");
+image:url("icon:ui.close_window");
 subcontrol-position:right bottom;
 icon-size: 10px;
 padding: 0px;
 }
 
 QMdiArea QTabBar::close-button:!selected{
-image:url("resources/white_icons/close_window.png");
+image:url("icon:ui.close_window");
 }
 
 QDockWidget{
     /*font-size: 16px;*/
     color: palette(window-text);
     /*font-weight:bold;*/
-    titlebar-close-icon: url("resources/white_icons/close_window.png");
-    titlebar-normal-icon: url(":icons/docktitle-normal-btn-light.png");
+    titlebar-close-icon: url("icon:ui.close_window");
+    titlebar-normal-icon: url("icon:ui.restore");
     icon-size: 50px;
     width: 25px;
     border: 1px solid palette(highlight);
@@ -114,7 +114,7 @@ background:qlineargradient(x1 : 0,y1 : 0,x2 : 0,y2 : 1,
 }
 
 QDockWidget::close-button {
-    image: url("resources/white_icons/close_window.png");
+    image: url("icon:ui.close_window");
     icon-size: 25px;
     padding: 0px;
     margin: 0px;
@@ -341,7 +341,7 @@ padding-bottom: 2px;
 }
 
 /*QMenu{
-image:url("resources/white_icons/close_window.png");
+image:url("icon:ui.close_window");
 }*/
 
 GraphicsNodeContent QFrame {
@@ -454,7 +454,7 @@ HeaderIconButton, HeaderTextButton {
 
 #loginButton {
     border-radius: 20px;
-    icon: url("resources/white_icons/login.png");
+    icon: url("icon:ui.login");
 }
 
 #signinButton {
@@ -472,43 +472,43 @@ HeaderIconButton, HeaderTextButton {
 }
 
 #searchButton {
-    icon: url("resources/white_icons/search_property.png");
+    icon: url("icon:ui.search_property");
 }
 
 #notificationsButton {
-    icon: url("resources/white_icons/alarm.png");
+    icon: url("icon:ui.alarm");
 }
 
 #helpButton {
-    icon: url("resources/white_icons/questions.png");
+    icon: url("icon:ui.questions");
 }
 
 #searchMenuButton {
-    icon: url("resources/white_icons/search_property.png");
+    icon: url("icon:ui.search_property");
 }
 
 #helpMenuButton {
-    icon: url("resources/white_icons/questions.png");
+    icon: url("icon:ui.questions");
 }
 
 #settingsMenuButton {
-    icon: url("resources/white_icons/settings.png");
+    icon: url("icon:ui.settings");
 }
 
 #accountMenuButton {
-    icon: url("resources/white_icons/login.png");
+    icon: url("icon:ui.login");
 }
 
 #homeMenuButton {
-    icon: url("resources/white_icons/home_page.png");
+    icon: url("icon:ui.home_page");
 }
 
 #nodedgeButton {
-    icon: url("resources/white_icons/flow_chart.png");
+    icon: url("icon:ui.flow_chart");
 }
 
 #datsButton {
-    icon: url("resources/white_icons/line_chart.png");
+    icon: url("icon:ui.line_chart");
 }
 
 /*HeaderIconButton:hover{
@@ -583,11 +583,11 @@ QComboBox {
 }
 
 HeaderMenuIconButton {
-    icon: url("resources/white_icons/menu.png");
+    icon: url("icon:ui.menu");
 }
 
 HeaderMenuIconButton:checked {
-    icon: url("resources/white_icons/chevron_left.png");
+    icon: url("icon:ui.chevron_left");
 }
 
 LogsListWidget {
@@ -615,7 +615,7 @@ QTreeWidget {
 }
 
 #newNodedgeFileButton, #newDatsFileButton {
-    image: url("resources/white_icons/create.png");
+    image: url("icon:ui.create");
     icon-size: 300px;
 }
 

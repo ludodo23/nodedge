@@ -51,6 +51,9 @@ def loadStyleSheet(fileName, iconPath=None, fontSize=None):
     styleSheet = str(file.readAll(), encoding="utf-8")
     if iconPath is not None:
         styleSheet = re.sub(r"(?<=url\(\")(.*)(?=\/)", iconPath, styleSheet, count=0)
+    from nodedge.icon_registry import IconRegistry
+
+    styleSheet = re.sub(r'url\("icon:([\w.]+)"\)', lambda match: 'url("' + IconRegistry.stylesheet_path(match.group(1)) + '")', styleSheet)
     if fontSize is not None:
         styleSheet = re.sub(
             r"(?<=font-size: )(.*)(?=px;)", fontSize, styleSheet, count=1

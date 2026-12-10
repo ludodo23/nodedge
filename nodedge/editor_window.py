@@ -12,7 +12,6 @@ from PySide6.QtGui import (
     QClipboard,
     QCloseEvent,
     QGuiApplication,
-    QIcon,
     QKeySequence,
 )
 from PySide6.QtWidgets import (
@@ -29,6 +28,7 @@ from PySide6.QtWidgets import (
 )
 
 from nodedge.editor_widget import EditorWidget
+from nodedge.icon_registry import IconRegistry
 from nodedge.scene_coder import SceneCoder
 from nodedge.solver_dialog import SolverDialog
 
@@ -295,7 +295,7 @@ class EditorWindow(QMainWindow):
             QKeySequence("Ctrl+Shift+S"),
             category="Simulation",
         )
-        self.startSimulationAct.setIcon(QIcon("resources/white_lucide/play.svg"))
+        self.startSimulationAct.setIcon(IconRegistry.icon("simulation.start"))
 
         self.stopSimulationAct = self.createAction(
             "Stop simulation",
@@ -303,7 +303,7 @@ class EditorWindow(QMainWindow):
             "Stop the running simulation",
             category="Simulation",
         )
-        self.stopSimulationAct.setIcon(QIcon("resources/white_lucide/square.svg"))
+        self.stopSimulationAct.setIcon(IconRegistry.icon("simulation.stop"))
 
         self.pauseSimulationAct = self.createAction(
             "Pause simulation",
@@ -311,7 +311,7 @@ class EditorWindow(QMainWindow):
             "Pause the running simulation",
             category="Simulation",
         )
-        self.pauseSimulationAct.setIcon(QIcon("resources/white_lucide/pause.svg"))
+        self.pauseSimulationAct.setIcon(IconRegistry.icon("simulation.pause"))
 
         self.takeScreenshotAct = self.createAction(
             "Take screenshot",
@@ -337,7 +337,7 @@ class EditorWindow(QMainWindow):
             category="Simulator",
         )
         self.realTimeEvalAct.setCheckable(True)
-        self.realTimeEvalAct.setIcon(QIcon("resources/white_lucide/alarm-check.svg"))
+        self.realTimeEvalAct.setIcon(IconRegistry.icon("simulation.realtime"))
 
     def onRealTimeEval(self, checked: bool) -> None:
         """
