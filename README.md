@@ -1,6 +1,6 @@
 # Nodedge — Engineering & Simulation Workbench
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![License: CeCILL-C](https://img.shields.io/badge/license-CeCILL--C-blue.svg)](LICENSE)
 
 An independent fork evolving Nodedge into a generic, extensible engineering environment for scientific libraries, custom graphical interfaces and simulation kernels.
 
@@ -39,4 +39,4 @@ This is the inherited installation procedure; compatibility with current Python 
 
 ## Acknowledgements and license
 
-Based on [Nodedge](https://github.com/nodedge/nodedge), copyright (c) 2020 Nodedge. We acknowledge its original authors and contributors. The original MIT license and copyright notices are preserved; see [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md). This fork follows its own roadmap.
+Based on [Nodedge](https://github.com/nodedge/nodedge), copyright (c) 2020 Nodedge. We acknowledge its original authors and contributors. The original MIT license and copyright notices are preserved; see [LICENSES/MIT.txt](LICENSES/MIT.txt) and [NOTICE.md](NOTICE.md). The independently maintained derivative is distributed under [CeCILL-C 1.0](LICENSE), subject to existing third-party rights. This fork follows its own roadmap.
