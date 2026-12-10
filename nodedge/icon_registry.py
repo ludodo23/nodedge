@@ -41,6 +41,23 @@ class IconRegistry:
 
     _cache = TemporaryDirectory(prefix="nodedge-icons-")
     _catalogue = {
+        "block.add": "plus",
+        "block.subtract": "minus",
+        "block.multiply": "x",
+        "block.true_divide": "divide",
+        "block.floor_divide": "divide",
+        "block.mod": "percent",
+        "block.equal": "equal",
+        "block.constant": "arrow-right",
+        "block.output": "arrow-left",
+        "block.python": "code",
+        "block.integral": "sigma",
+        "block.discrete_transfer_function": "activity",
+        "block.maths": "calculator",
+        "block.advanced_maths": "function-square",
+        "block.logics": "equal",
+        "block.units": "calculator",
+        "block.custom": "activity",
         "node.status.ready": "check-circle",
         "node.status.invalid": "alert-circle",
         "node.status.dirty": "clock",
@@ -79,3 +96,13 @@ class IconRegistry:
             source = (Path(__file__).parent / "icons" / f"{name}.svg").read_text(encoding="utf-8")
             target.write_text(source.replace("currentColor", color), encoding="utf-8")
         return target.as_posix()
+
+    @classmethod
+    def block_icon(cls, operation: str, category: str) -> QIcon:
+        """Resolve operation-specific icons, falling back to a category icon."""
+        identifier = f"block.{operation}"
+        if identifier not in cls._catalogue:
+            identifier = f"block.{category}"
+        if identifier not in cls._catalogue:
+            identifier = "block.custom"
+        return cls.icon(identifier)
