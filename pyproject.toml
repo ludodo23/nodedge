@@ -12,7 +12,7 @@ license = "CECILL-C"
 license-files = ["LICENSE.fr", "LICENSE.en", "LICENSES/*.txt", "NOTICE.md", "AUTHORS.rst"]
 authors = [{name = "Anthony De Bortoli"}]
 dependencies = [
-    "asammdf==7.3.18",
+    "asammdf==7.4.0",
     "coloredlogs==15.0.1",
     "npTDMS==1.7.1",
     "numpy==1.26.2",
