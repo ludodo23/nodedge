@@ -9,17 +9,18 @@ from PySide6.QtWidgets import QApplication
 
 
 class _PaletteIconEngine(QIconEngine):
-    def __init__(self, source):
+    def __init__(self, source, color=None):
         super().__init__()
         self.source = source
+        self.color = color
 
     def clone(self):
-        return _PaletteIconEngine(self.source)
+        return _PaletteIconEngine(self.source, self.color)
 
     def paint(self, painter, rect, mode, state):
         palette = QApplication.palette()
         group = QPalette.ColorGroup.Disabled if mode == QIcon.Mode.Disabled else QPalette.ColorGroup.Active
-        color = palette.color(group, QPalette.ColorRole.ButtonText).name()
+        color = self.color or palette.color(group, QPalette.ColorRole.ButtonText).name()
         renderer = QSvgRenderer(QByteArray(self.source.replace("currentColor", color).encode("utf-8")))
         renderer.render(painter, QRectF(rect))
 
@@ -40,6 +41,9 @@ class IconRegistry:
 
     _cache = TemporaryDirectory(prefix="nodedge-icons-")
     _catalogue = {
+        "node.status.ready": "check-circle",
+        "node.status.invalid": "alert-circle",
+        "node.status.dirty": "clock",
         "ui.close_window": "x",
         "ui.login": "log-in",
         "ui.search_property": "search",
@@ -60,10 +64,10 @@ class IconRegistry:
     }
 
     @classmethod
-    def icon(cls, identifier: str) -> QIcon:
+    def icon(cls, identifier: str, color=None) -> QIcon:
         name = cls._catalogue[identifier]
         source = (Path(__file__).parent / "icons" / f"{name}.svg").read_text(encoding="utf-8")
-        return QIcon(_PaletteIconEngine(source))
+        return QIcon(_PaletteIconEngine(source, color))
 
     @classmethod
     def stylesheet_path(cls, identifier: str) -> str:
