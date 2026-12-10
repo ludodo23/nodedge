@@ -15,7 +15,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python -m pip install "pdm==2.22.3" "twine==6.1.0"
+      - run: python -m pip install "pdm==2.29.8" "twine==6.1.0"
+      - run: pdm use -f 3.11
+      - run: pdm lock --check
       - run: pdm build
       - run: python -m twine check --strict dist/*
       - run: python tools/check_package_notices.py
