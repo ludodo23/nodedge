@@ -150,7 +150,7 @@ Accepted = direction explicitly endorsed; Proposed = implementation choice for r
 
 **Status:** Accepted (supersedes the license choice in ADR-0018; attribution requirements remain).
 
-**Decision:** Adopt CeCILL-C 1.0 (SPDX CECILL-C) for the independently maintained derivative and contributions within the maintainer's rights. Preserve the original MIT grant and copyright verbatim in LICENSES/MIT.txt. Third-party terms remain unchanged.
+**Decision:** Adopt CeCILL-C 1.0 (SPDX CECILL-C) for the independently maintained derivative and contributions within the maintainer's rights. Distribute the French and English texts at LICENSE.fr and LICENSE.en (SPDX license-list-data v2.4 and current English text respectively). Preserve the original MIT grant and copyright verbatim in LICENSES/MIT.txt. Third-party terms remain unchanged.
 
 **Alternatives:** CeCILL 2.1 has stronger copyleft; CeCILL-B is permissive. CeCILL-C balances protection of modifications to the covered component with independently licensed extensions. Plugin or IPC boundaries alone do not determine legal independence.
 

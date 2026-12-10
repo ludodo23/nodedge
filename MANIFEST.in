@@ -10,7 +10,8 @@ include AUTHORS.rst
 include CODE_OF_CONDUCT.md
 include CONTRIBUTING.rst
 include HISTORY.md
-include LICENSE
+include LICENSE.fr
+include LICENSE.en
 include NOTICE.md
 recursive-include LICENSES *.txt
 include README.md
