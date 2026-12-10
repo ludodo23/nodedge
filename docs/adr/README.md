@@ -145,3 +145,13 @@ Accepted = direction explicitly endorsed; Proposed = implementation choice for r
 **Decision and context:** Retain MIT and original notices; add NOTICE and audit third-party assets.
 
 **Alternatives and consequences:** No relicensing without owner decision; upstream rights remain intact.
+
+## ADR-0019 — Adopt CeCILL-C
+
+**Status:** Accepted (supersedes the license choice in ADR-0018; attribution requirements remain).
+
+**Decision:** Adopt CeCILL-C 1.0 (SPDX CECILL-C) for the independently maintained derivative and contributions within the maintainer's rights. Preserve the original MIT grant and copyright verbatim in LICENSES/MIT.txt. Third-party terms remain unchanged.
+
+**Alternatives:** CeCILL 2.1 has stronger copyleft; CeCILL-B is permissive. CeCILL-C balances protection of modifications to the covered component with independently licensed extensions. Plugin or IPC boundaries alone do not determine legal independence.
+
+**Consequences:** Verify rights for contributions, exact license texts and distribution notices; unresolved asset and native dependency obligations remain release gates (#4, #60). See https://spdx.org/licenses/CECILL-C.html and https://www.cecill.info/licences/Licence_CeCILL-C_V1-fr.html.
