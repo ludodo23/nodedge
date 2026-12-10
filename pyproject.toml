@@ -62,10 +62,10 @@ include = ["nodedge*"]
 namespaces = false
 
 [tool.setuptools.package-data]
-"*" = ["*.qss"]
+"*" = ["*.qss", "icons/*.svg"]
 
 [tool.setuptools.exclude-package-data]
-"*" = ["*/icons/*", "*.pyc"]
+"*" = ["*.pyc"]
 
 [tool.pdm]
 distribution = true
