@@ -15,7 +15,7 @@ def check(entries, read, required):
 
 
 def main():
-    required = [Path(name) for name in ("LICENSE", "NOTICE.md", "AUTHORS.rst")]
+    required = [Path(name) for name in ("LICENSE.fr", "LICENSE.en", "NOTICE.md", "AUTHORS.rst")]
     required.extend(sorted(Path("LICENSES").glob("*.txt")))
     wheels = list(Path("dist").glob("*.whl"))
     sdists = list(Path("dist").glob("*.tar.gz"))

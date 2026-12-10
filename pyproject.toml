@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=69", "wheel"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,7 +8,8 @@ version = "0.5.1"
 description = "Engineering and Simulation Workbench"
 readme = "README.md"
 requires-python = ">=3.10,<3.13"
-license = {file = "LICENSE"}
+license = "CECILL-C"
+license-files = ["LICENSE.fr", "LICENSE.en", "LICENSES/*.txt", "NOTICE.md", "AUTHORS.rst"]
 authors = [{name = "Anthony De Bortoli"}]
 dependencies = [
     "asammdf==7.3.18",
@@ -54,7 +55,6 @@ packaging = [
 ]
 
 [tool.setuptools]
-license-files = ["LICENSE", "LICENSES/*.txt", "NOTICE.md", "AUTHORS.rst"]
 include-package-data = true
 
 [tool.setuptools.packages.find]
