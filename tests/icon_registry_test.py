@@ -15,3 +15,10 @@ def test_registered_icon_renders(qapp, identifier):
 def test_unknown_icon():
     with pytest.raises(KeyError):
         IconRegistry.icon("unknown")
+
+
+def test_stylesheet_icon(qapp):
+    from pathlib import Path
+    path = Path(IconRegistry.stylesheet_path("ui.close_window"))
+    assert path.is_file()
+    assert "currentColor" not in path.read_text(encoding="utf-8")

@@ -1,5 +1,6 @@
 """Semantic icons rendered using the current Qt palette."""
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from PySide6.QtCore import QByteArray, QRectF
 from PySide6.QtGui import QIcon, QIconEngine, QPainter, QPalette, QPixmap
@@ -37,7 +38,21 @@ class _PaletteIconEngine(QIconEngine):
 class IconRegistry:
     """Resolve semantic identifiers independently of the icon provider."""
 
+    _cache = TemporaryDirectory(prefix="nodedge-icons-")
     _catalogue = {
+        "ui.close_window": "x",
+        "ui.login": "log-in",
+        "ui.search_property": "search",
+        "ui.alarm": "bell",
+        "ui.questions": "help-circle",
+        "ui.settings": "settings",
+        "ui.home_page": "home",
+        "ui.flow_chart": "git-branch",
+        "ui.line_chart": "line-chart",
+        "ui.menu": "menu",
+        "ui.chevron_left": "chevron-left",
+        "ui.create": "plus",
+        "ui.restore": "copy",
         "simulation.start": "play",
         "simulation.stop": "square",
         "simulation.pause": "pause",
@@ -49,3 +64,14 @@ class IconRegistry:
         name = cls._catalogue[identifier]
         source = (Path(__file__).parent / "icons" / f"{name}.svg").read_text(encoding="utf-8")
         return QIcon(_PaletteIconEngine(source))
+
+    @classmethod
+    def stylesheet_path(cls, identifier: str) -> str:
+        """Materialize a palette-colored SVG for Qt stylesheet URLs."""
+        name = cls._catalogue[identifier]
+        color = QApplication.palette().color(QPalette.ColorRole.ButtonText).name()
+        target = Path(cls._cache.name) / f"{name}-{color[1:]}.svg"
+        if not target.exists():
+            source = (Path(__file__).parent / "icons" / f"{name}.svg").read_text(encoding="utf-8")
+            target.write_text(source.replace("currentColor", color), encoding="utf-8")
+        return target.as_posix()
