@@ -54,6 +54,7 @@ packaging = [
 ]
 
 [tool.setuptools]
+license-files = ["LICENSE", "LICENSES/*.txt", "NOTICE.md", "AUTHORS.rst"]
 include-package-data = true
 
 [tool.setuptools.packages.find]
