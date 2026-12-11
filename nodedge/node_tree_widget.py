@@ -19,6 +19,7 @@ from PySide6.QtWidgets import QAbstractItemView, QTreeWidget, QTreeWidgetItem, Q
 
 from nodedge import DEBUG_ITEMS_PRESSED
 from nodedge.blocks.block_config import *
+from nodedge.icon_registry import IconRegistry
 from nodedge.utils import dumpException, widgetsAt
 
 NODETREEWIDGET_MIMETYPE = "application/x-item"
@@ -81,7 +82,8 @@ class NodeTreeWidget(QTreeWidget):
         for key in keys:
             node = getClassFromOperationCode(key)
             self.addNode(
-                node.operationTitle, node.icon, node.operationCode, node.libraryTitle
+                node.operationTitle, None, node.operationCode, node.libraryTitle,
+                operation=node.__module__.rsplit('.', 1)[-1].removesuffix('_block'),
             )
 
     def addNode(
@@ -90,6 +92,7 @@ class NodeTreeWidget(QTreeWidget):
         iconPath: Optional[str] = None,
         operationCode: int = 0,
         libraryName: str = "",
+        operation: Optional[str] = None,
     ):
         """
         Add a :class:`~nodedge.node.Node` in the tree widget.
@@ -97,7 +100,12 @@ class NodeTreeWidget(QTreeWidget):
 
         item = QTreeWidgetItem()
         item.setText(0, name)
-        pixmap = QPixmap(iconPath) if iconPath else "."
+        if operation is not None:
+            icon = IconRegistry.block_icon(operation, libraryName)
+            item.setIcon(0, icon)
+            pixmap = icon.pixmap(32, 32)
+        else:
+            pixmap = QPixmap(iconPath) if iconPath else QPixmap()
         # TODO: Investigate QIcon constructor
         # item.setIcon(0, QIcon(pixmap))  # type: ignore
         # item.setSizeHint(0, self.iconsSize)
