@@ -1,68 +1,100 @@
-# Headless graph core (M1)
+# Headless core — M1
 
-The first increment for [#6](https://github.com/ludodo23/nodedge/issues/6)
-introduces `nodedge.core`. It uses only the Python standard library and does
-not import Qt, create widgets or evaluate blocks.
+`nodedge.core` uses only the standard library: graph identity, scientific types,
+validation, versioned persistence, legacy migration and two execution modes.
 
-```python
-from nodedge.core import (
-    Connection, GraphModel, NodeInstance, PortDirection, PortInstance,
-)
+## Reference commands
 
-output = PortInstance("value", PortDirection.OUTPUT)
-input_port = PortInstance("value", PortDirection.INPUT)
-source = NodeInstance("example.constant", ports=(output,), parameters={"value": 2})
-target = NodeInstance("example.display", ports=(input_port,))
-graph = GraphModel()
-graph.add_node(source)
-graph.add_node(target)
-graph.add_connection(Connection(output.id, input_port.id))
+```text
+pdm run python -S -m nodedge.core run
+pdm run python -S -m nodedge.core run --mode workflow
+pdm run python -S -m nodedge.core migrate examples/calculator/calculator.json calculator.project.json
 ```
 
-Node and port instance IDs are opaque strings generated with UUID4 by default.
-Descriptor IDs identify the component or its named port, independently of
-instance identity. Callers restoring a model can supply instance IDs explicitly.
-`dataclasses.replace` can update a node's title or parameters while retaining
-identity. `replace_node` rejects changes to connected ports; disconnect first.
-Removing a node removes its incident connections. Topology mappings are read-only;
-parameter values remain application-owned configuration data.
+Both reference modes compute 2 + 3 = 5 without Qt or site packages. The CLI only
+registers `core.constant` and `core.add`; project files never import executors.
 
-The graph enforces ID uniqueness, existing endpoints and output-to-input links.
-Scientific types (#8), cardinality and execution-specific cycle policies (#9)
-are pending. Cyclic graphs can therefore be represented. Port `type_id` is an
-opaque reference, not an implemented scientific type system.
+## Identity and scientific types
 
-## Legacy editor bridge
+Node/port/connection instance IDs are opaque UUID4 strings by default; descriptor
+IDs identify component definitions independently. Edits and serialization retain
+IDs. New editor objects also use UUIDs; old numeric IDs remain readable and
+clipboard copies receive fresh IDs. Disconnect before modifying connected ports.
 
-```python
-from nodedge.graph_adapter import graph_from_scene
+`TypeDescriptor` supports scalar, fixed-shape array and record types with dtype,
+unit, physical dimension, optional frame and epoch. `TypeRegistry` registers
+metadata and trusted conversion functions. Connections require matching concrete
+metadata; `any` permits dynamic values. Runtime values are checked at concrete
+ports. Arrays use nested lists/tuples, records dictionaries, and floats accept
+finite Python int/float values (excluding bool).
 
-graph = graph_from_scene(scene)
-```
+Use `register_conversion(source, target, function)` and `convert(value, source,
+target)` inside an explicit conversion executor. Links never convert implicitly.
+Dimension changes are rejected; frame/epoch transformations require registered
+code. Conversion callables are application code and are not serialized.
 
-The bridge copies nodes, ports, parameter values and completed connections from
-an existing Qt `Scene`. It normalizes links drawn from input to output and omits
-unfinished dragged edges. It raises `ValueError` for structurally invalid links.
-Layout, dirty flags, evaluation caches and graphics objects are not copied.
-Editing a scene after capture does not update the snapshot. Capturing a scene
-still requires the Qt editor; constructing a `GraphModel` directly does not.
+`validate_graph(graph, types, mode)` returns diagnostics with code, message,
+entity ID and severity. Structural validation permits cycles for storage;
+`dataflow` and `workflow` reject cycles. Direction, duplicate links, cardinality,
+unknown types and incompatible scientific metadata produce diagnostics.
 
-The editor remains authoritative: Node/Block/Scene, undo/redo, code generation
-and simulation still use the inherited implementation. Replacing that ownership
-and connecting GUI commands to the core are further steps in #6. No legacy file
-format or ID policy is changed. The bridge prefixes existing numeric IDs with
-`legacy:node:`, `legacy:port:` and `legacy:edge:`; legacy ID reuse/copy behavior
-has not yet been replaced by #7. Descriptor references use legacy operation
-codes (or class names for plain nodes) pending the plugin descriptor registry.
+## Persistence and migration
 
-Versioned serialization (#10), legacy migration (#11) and headless execution
-(#12) remain pending. A graph snapshot is not a runnable simulation.
+`save_project(Project(graph, layout={}, metadata={}, types=registry), path)` and
+`load_project(path)` use the `nodedge.project` JSON envelope, schema version 1.
+The envelope versions graph, types, layout and metadata together, in separate
+sections. Configuration must use JSON values. Unknown versions, duplicate keys,
+broken endpoints and nonfinite numbers are rejected. Saving validates before
+writing, flushes/fsyncs a temporary sibling file and atomically replaces the
+original; failures clean up the temporary file. The parent directory must exist.
+A project-directory format is deferred until panels/datasets require it.
+
+`migrate_legacy(scene_dict)` returns a project and migration diagnostics without
+Qt. IDs receive deterministic legacy node/port/edge prefixes. Reversed links are
+normalized, unfinished links diagnosed and broken complete links rejected.
+Layout preserves positions, comments and edge styles. Parameters/content and
+original node records/simulator settings are retained, including opaque
+expressions. Expressions are never evaluated. Inherited socket colors become
+opaque `any` types with a warning. Legacy operation codes require trusted
+executors and scientific annotations before typed execution. The four inherited
+calculator, discrete, gravitational-force and quadcopter examples are regression
+fixtures; migration does not promise execution of every inherited operation.
+
+The existing `graph_from_scene(scene)` bridge remains a one-way functional
+snapshot requiring Qt. The editor, history, code generator and time-driven
+simulator retain their compatibility paths. M1 provides independent execution
+APIs; further GUI integration and runtime adapters are later work.
+
+## Execution APIs
+
+`ExecutorRegistry.register(descriptor_id, executor)` registers trusted code.
+An executor receives `(inputs, parameters, context)` and returns a mapping of
+exactly its declared output descriptor names. Inputs use port descriptor names;
+run outputs use port instance IDs. Copies isolate parameters, inputs and caches.
+
+`ReactiveDataflow(graph, registry, types).evaluate()` orders dependencies and
+caches pure executors. `set_parameters(node_id, parameters)` updates configuration;
+in-place JSON edits and rewiring are also detected on evaluation. Changed nodes
+and descendants recompute; unchanged branches are reused. Dirty/removed outputs
+are discarded before execution. External state changes require `invalidate()`
+or `invalidate(node_id)`. Reactive executors must be pure.
+
+`run_workflow(graph, RunPlan(node_ids, output_port_ids), registry, types)` runs
+an explicit dependency-closed ordered subset. `RunPlan.for_graph(graph)` builds
+a whole-graph plan. Plans validate before side effects; every invocation executes
+every step and stops at the first failure. There are no implicit retries or loops.
+
+Both return `RunResult` with completed/failed/cancelled status, outputs, executed
+node IDs and structured errors (node, exception type, message). Setup errors
+raise ValueError/GraphValidationError; executor errors are recorded. Pass a
+`CancellationToken` and call `cancel()` to request cooperative cancellation.
+Long-running executors should poll `context.cancellation.check()`. Outputs commit
+only after the cancellation check. Cancellation does not roll back side effects.
+Engines run synchronously with single-owner graph access; deployment is M5.
 
 ## Verification
 
-Run `pdm run test tests/core_graph_test.py tests/graph_adapter_test.py`.
-The core import test starts a clean Python subprocess with site packages
-disabled and Qt imports explicitly blocked. Bridge tests exercise real Qt
-scenes and a round trip through the existing scene serializer with a configured
-simulation end time and distinct node titles. Run `pdm run test` for GUI
-regressions.
+Run `pdm run test`, `pdm run lint`, `pdm run typecheck`, `pdm build` and
+`pdm run python tools/check_package_notices.py`. Tests cover Qt-free imports and
+CLI execution, metadata conversions, validation, atomic failure, legacy examples,
+cache invalidation, rewiring, cancellation, errors and editor identity restores.

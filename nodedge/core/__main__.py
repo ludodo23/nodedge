@@ -1,0 +1,46 @@
+"""Run the reference example or migrate an inherited scene without Qt."""
+
+import argparse
+from dataclasses import asdict
+import json
+
+from .execution import ReactiveDataflow, RunPlan, run_workflow
+from .migration import migrate_legacy
+from .persistence import load_project, save_project
+from .reference import reference_executors, reference_graph
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    run = commands.add_parser("run")
+    run.add_argument("project", nargs="?", help="Defaults to the reference graph")
+    run.add_argument("--mode", choices=("dataflow", "workflow"), default="dataflow")
+    migrate = commands.add_parser("migrate")
+    migrate.add_argument("source")
+    migrate.add_argument("destination")
+    args = parser.parse_args()
+    try:
+        if args.command == "migrate":
+            with open(args.source, encoding="utf-8") as stream:
+                migration = migrate_legacy(json.load(stream))
+            save_project(migration.project, args.destination)
+            print(json.dumps([asdict(d) for d in migration.diagnostics], indent=2))
+            return 0
+        project = load_project(args.project) if args.project else None
+        graph = project.graph if project else reference_graph()
+        types = project.types if project else None
+        executors = reference_executors()
+        result = (
+            ReactiveDataflow(graph, executors, types).evaluate()
+            if args.mode == "dataflow"
+            else run_workflow(graph, RunPlan.for_graph(graph), executors, types)
+        )
+        print(json.dumps(asdict(result), indent=2))
+        return 0 if result.status == "completed" else 1
+    except (ValueError, KeyError, TypeError, OSError) as error:
+        parser.exit(1, f"{error}\n")
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

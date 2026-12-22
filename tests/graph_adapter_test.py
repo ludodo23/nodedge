@@ -1,4 +1,5 @@
 from types import SimpleNamespace
+from uuid import UUID
 
 from nodedge.blocks.block import Block
 from nodedge.edge import Edge
@@ -45,5 +46,27 @@ def test_snapshot_matches_scene_serialization_round_trip(qtbot):
     after = graph_from_scene(restored)
     assert before.nodes == after.nodes
     assert before.connections == after.connections
+    scene.clear()
+    restored.clear()
+
+
+def test_editor_ids_persist_and_duplicate_nodes_get_new_ids(qtbot):
+    scene = Scene()
+    scene.simulator.config.finalTime = 1.0
+    node = Node(scene, "source", outputSocketTypes=[SocketType.Any])
+    node_id, port_id = node.id, node.outputSockets[0].id
+    assert str(UUID(node_id)) == node_id
+    assert str(UUID(port_id)) == port_id
+    data = node.serialize()
+    duplicate = Node(scene, "copy", outputSocketTypes=[SocketType.Any])
+    assert duplicate.deserialize(data, {}, restoreId=False)
+    assert duplicate.id != node_id
+    assert duplicate.outputSockets[0].id != port_id
+    restored = Scene()
+    assert restored.deserialize(scene.serialize())
+    assert restored.nodes[0].id == node_id
+    assert restored.nodes[0].outputSockets[0].id == port_id
+    node.title = "edited"
+    assert node.id == node_id
     scene.clear()
     restored.clear()
