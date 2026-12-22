@@ -9,7 +9,6 @@ MENU_ITEMS = {
     "Help": "ui.questions",
     "Spacer": None,
     "Settings": "ui.settings",
-    "Account": "ui.login",
 }
 
 OPEN_WIDTH = 250

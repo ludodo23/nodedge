@@ -4,7 +4,7 @@ No dates are committed. Each milestone closes only after its exit criteria are m
 
 | Milestone | Scope | Exit criteria |
 |---|---|---|
-| M0 Project Foundations | Docs, attribution, PDM, CI | Clean checkout installs, builds and runs baseline tests; license inventory |
+| M0 Project Foundations | Docs, attribution, PDM, CI, account-free desktop | Clean checkout installs, builds and runs baseline tests; license inventory; no account controls |
 | M1 Headless Core | Graph, types, persistence, dataflow | Headless graph executes without Qt; legacy fixtures migrate |
 | M2 Plugin Ecosystem | SDK, descriptors, discovery | External example plugin loads and generates a component/editor |
 | M3 Astro Workbench | Native bindings and orbit demo | Reference propagation runs headlessly and plots reproducible results |

@@ -442,31 +442,13 @@ QListWidget {
     min-width: 10px;
 }
 
-HeaderIconButton, HeaderTextButton {
+HeaderIconButton {
     background: palette(mid);
     icon-size: 30px;
     text-align: center;
     border: 0px solid palette(text);
     border-radius: 4px;
     color: palette(text);
-}
-
-#loginButton {
-    border-radius: 20px;
-}
-
-#signinButton {
-    font-weight: bold;
-    background-color: palette(highlight);
-}
-
-#signinButton:hover {
-    background-color: palette(bright-text);
-}
-
-#signinButton:checked {
-    background-color: palette(midLight);
-    font-weight: normal;
 }
 
 /*HeaderIconButton:hover{
