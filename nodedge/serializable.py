@@ -5,6 +5,7 @@ Serializable "interface" module. It is an abstract class.
 
 from collections import OrderedDict
 from typing import Optional
+from uuid import uuid4
 
 
 class Serializable:
@@ -20,7 +21,7 @@ class Serializable:
         :class:`~nodedge.scene_history.SceneHistory`,
         the :class:`~nodedge.scene_clipboard.SceneClipboard`, and the file structure.
         """
-        self.id = id(self)
+        self.id = str(uuid4())
 
     def serialize(self) -> OrderedDict:
         """

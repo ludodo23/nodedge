@@ -33,6 +33,12 @@ class PortInstance:
     def __post_init__(self) -> None:
         # Accept the public string values but reject ambiguous direction values.
         object.__setattr__(self, "direction", PortDirection(self.direction))
+        if not isinstance(self.descriptor_id, str) or not self.descriptor_id:
+            raise ValueError("Port descriptor ID must be a nonempty string")
+        if not isinstance(self.type_id, str) or not self.type_id:
+            raise ValueError("Port type ID must be a nonempty string")
+        if type(self.allow_multiple) is not bool:
+            raise ValueError("Port allow_multiple must be a boolean")
 
 
 @dataclass(frozen=True)
@@ -47,6 +53,14 @@ class NodeInstance:
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "ports", tuple(self.ports))
+        if not isinstance(self.descriptor_id, str) or not self.descriptor_id:
+            raise ValueError("Node descriptor ID must be a nonempty string")
+        if not isinstance(self.title, str):
+            raise ValueError("Node title must be a string")
+        if not isinstance(self.parameters, Mapping) or any(
+            not isinstance(key, str) for key in self.parameters
+        ):
+            raise ValueError("Node parameters must be a mapping with string keys")
 
 
 @dataclass(frozen=True)
