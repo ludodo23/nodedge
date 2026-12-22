@@ -116,7 +116,6 @@ class IconRegistry:
         "node.status.invalid": "circle-alert",
         "node.status.dirty": "clock",
         "ui.close_window": "x",
-        "ui.login": "log-in",
         "ui.search_property": "search",
         "ui.alarm": "bell",
         "ui.questions": "circle-help",

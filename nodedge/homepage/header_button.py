@@ -22,19 +22,6 @@ class HeaderIconButton(QPushButton):
         self.setIcon(self.defaultIcon)
 
 
-class HeaderTextButton(QPushButton):
-    def __init__(self, parent=None, text=None):
-        super().__init__(parent)
-        self.text = text
-        self.setText(self.text)
-        self.setCheckable(True)
-
-        if text is not None:
-            text = text.lower()
-            text = text.replace(" ", "")
-            self.setObjectName(f"{text}Button")
-
-
 class HeaderMenuIconButton(HeaderIconButton):
     def __init__(self, parent=None, iconId=None, text=None, toggleIconId=None):
         super().__init__(parent, iconId, text)
