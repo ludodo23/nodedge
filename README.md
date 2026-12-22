@@ -45,3 +45,7 @@ See [examples](examples) for existing models and datasets. The upstream PyPI pac
 ## Acknowledgements and license
 
 Based on [Nodedge](https://github.com/nodedge/nodedge), copyright (c) 2020 Nodedge. We acknowledge its original authors and contributors. The original MIT license and copyright notices are preserved; see [LICENSES/MIT.txt](LICENSES/MIT.txt) and [NOTICE.md](NOTICE.md). The independently maintained derivative is distributed under [CeCILL-C 1.0](LICENSE.en), subject to existing third-party rights. Official texts: [French](LICENSE.fr) and [English](LICENSE.en). This fork follows its own roadmap.
+
+## Plugins
+
+The [plugin lifecycle and SDK guide](docs/development/plugin-lifecycle.md) explains trusted discovery, component descriptors, generated blocks and the standalone Scale example.

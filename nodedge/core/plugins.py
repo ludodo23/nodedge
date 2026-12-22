@@ -9,6 +9,7 @@ import re
 from typing import Callable
 
 from .execution import ExecutorRegistry
+from .components import ComponentRegistry
 
 API_VERSION = 1
 _PLUGIN_ID = re.compile(r"[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)+")
@@ -19,6 +20,7 @@ class PluginContext:
     """Resources made available to a plugin for its active lifetime."""
 
     executors: ExecutorRegistry
+    components: ComponentRegistry
 
 
 @dataclass(frozen=True)
@@ -61,9 +63,19 @@ class PluginSession:
             raise TypeError("Expected a Plugin contract")
         if plugin.id in self._active:
             raise ValueError(f"Plugin already active: {plugin.id}")
-        context = PluginContext(ExecutorRegistry())
+        context = PluginContext(ExecutorRegistry(), ComponentRegistry())
         try:
             plugin.activate(context)
+            known = {
+                descriptor.id
+                for _, active in self._active.values()
+                for descriptor, _ in active.components.components
+            }
+            duplicate = known.intersection(
+                descriptor.id for descriptor, _ in context.components.components
+            )
+            if duplicate:
+                raise ValueError(f"Duplicate component IDs: {sorted(duplicate)}")
         except Exception as activation_error:
             try:
                 plugin.deactivate()
@@ -86,3 +98,31 @@ class PluginSession:
                 errors.append((plugin.id, exc))
         self._active.clear()
         return tuple(errors)
+
+
+def discover_plugins(session: PluginSession, trusted: set[str]):
+    """Load only explicitly trusted entry-point names; isolate per-plugin errors."""
+    from importlib.metadata import entry_points
+
+    candidates = entry_points(group="nodedge.plugins")
+    errors = {}
+    for name in sorted(trusted):
+        matches = [item for item in candidates if item.name == name]
+        if len(matches) != 1:
+            errors[name] = "Entry point is missing or ambiguous"
+            continue
+        try:
+            plugin = matches[0].load()()
+            session.activate(plugin)
+        except Exception as exc:
+            errors[name] = f"{type(exc).__name__}: {exc}"
+    return errors
+
+
+def collect_components(session: PluginSession):
+    """Collect active contributions without allowing partial or duplicate IDs."""
+    registry = ComponentRegistry()
+    for _, context in session._active.values():
+        for descriptor, executor in context.components.components:
+            registry.register(descriptor, executor)
+    return registry

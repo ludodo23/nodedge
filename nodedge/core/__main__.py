@@ -16,6 +16,7 @@ def main():
     run = commands.add_parser("run")
     run.add_argument("project", nargs="?", help="Defaults to the reference graph")
     run.add_argument("--mode", choices=("dataflow", "workflow"), default="dataflow")
+    run.add_argument("--trust-plugin", action="append", default=[])
     migrate = commands.add_parser("migrate")
     migrate.add_argument("source")
     migrate.add_argument("destination")
@@ -31,11 +32,53 @@ def main():
         graph = project.graph if project else reference_graph()
         types = project.types if project else None
         executors = reference_executors()
-        result = (
-            ReactiveDataflow(graph, executors, types).evaluate()
-            if args.mode == "dataflow"
-            else run_workflow(graph, RunPlan.for_graph(graph), executors, types)
-        )
+        from .plugins import PluginSession, collect_components, discover_plugins
+
+        session = PluginSession()
+        errors = discover_plugins(session, set(args.trust_plugin))
+        if errors:
+            session.close()
+            raise ValueError(f"Plugin loading failed: {errors}")
+        try:
+            for descriptor, executor in collect_components(session).components:
+                if (
+                    args.mode == "dataflow"
+                    and "reactive" not in descriptor.capabilities
+                ):
+                    raise ValueError(
+                        f"{descriptor.id} does not support reactive execution"
+                    )
+                if (
+                    args.mode == "workflow"
+                    and "workflow" not in descriptor.capabilities
+                ):
+                    raise ValueError(
+                        f"{descriptor.id} does not support workflow execution"
+                    )
+
+                def checked(
+                    inputs, params, context, _descriptor=descriptor, _executor=executor
+                ):
+                    values = dict(params)
+                    if values.pop("__component_version__", None) != _descriptor.version:
+                        raise ValueError(
+                            f"{_descriptor.id}: incompatible or missing component version"
+                        )
+                    return _executor(inputs, _descriptor.configure(values), context)
+
+                for node in graph.nodes.values():
+                    if node.descriptor_id == descriptor.id:
+                        descriptor.validate_node(node)
+                executors.register(descriptor.id, checked)
+            result = (
+                ReactiveDataflow(graph, executors, types).evaluate()
+                if args.mode == "dataflow"
+                else run_workflow(graph, RunPlan.for_graph(graph), executors, types)
+            )
+        finally:
+            cleanup_errors = session.close()
+            if cleanup_errors:
+                raise ValueError(f"Plugin cleanup failed: {cleanup_errors}")
         print(json.dumps(asdict(result), indent=2))
         return 0 if result.status == "completed" else 1
     except (ValueError, KeyError, TypeError, OSError) as error:
