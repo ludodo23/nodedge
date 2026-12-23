@@ -142,24 +142,31 @@ class SceneItemDetailWidget(QFrame):
                 logger.debug(param.paramType)
                 if param.paramType == BlockParamType.Int:
                     spinbox = QSpinBox()
-                    spinbox.setValue(param.value)
+                    spinbox.setRange(-2147483648, 2147483647)
                     if param.minValue is not None:
                         spinbox.setMinimum(param.minValue)
                     if param.maxValue is not None:
                         spinbox.setMaximum(param.maxValue)
                     if param.step is not None:
                         spinbox.setSingleStep(param.step)
+                    spinbox.setValue(param.value)
+                    if getattr(param, "unit", None):
+                        spinbox.setSuffix(f" {param.unit}")
                     self.paramsLayout.addRow(param.name, spinbox)
                     self.paramWidgets.update({param.name: spinbox})
                 elif param.paramType == BlockParamType.Float:
                     doubleSpinbox: QDoubleSpinBox = QDoubleSpinBox()
-                    doubleSpinbox.setValue(param.value)
+                    doubleSpinbox.setRange(-1e100, 1e100)
+                    doubleSpinbox.setDecimals(12)
                     if param.minValue is not None:
                         doubleSpinbox.setMinimum(param.minValue)
                     if param.maxValue is not None:
                         doubleSpinbox.setMaximum(param.maxValue)
                     if param.step is not None:
                         doubleSpinbox.setSingleStep(param.step)
+                    doubleSpinbox.setValue(param.value)
+                    if getattr(param, "unit", None):
+                        doubleSpinbox.setSuffix(f" {param.unit}")
                     self.paramsLayout.addRow(param.name, doubleSpinbox)
                     self.paramWidgets.update({param.name: doubleSpinbox})
 
@@ -231,7 +238,14 @@ class SceneItemDetailWidget(QFrame):
         try:
             for p in selectedNode.params:
                 if p.name == paramName:
+                    previous = p.value
+                    if p.paramType == BlockParamType.Bool:
+                        paramValue = bool(paramValue)
                     p.value = paramValue
+                    if previous != p.value:
+                        selectedNode.isDirty = True
+                        selectedNode.markChildrenDirty()
+                        scene.isModified = True
                     logger.debug(f"Param {paramName} changed to {paramValue}")
                     break
         except KeyError:

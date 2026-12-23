@@ -36,6 +36,8 @@ jobs:
           python -m pip check
           cd "$RUNNER_TEMP"
           python -I "$GITHUB_WORKSPACE/tools/check_wheel.py"
+          python -m pip install --no-deps "$GITHUB_WORKSPACE/examples/plugins/scale"
+          python -I "$GITHUB_WORKSPACE/tools/check_plugin_install.py"
       - uses: actions/upload-artifact@v4
         with:
           name: wheel-screenshots

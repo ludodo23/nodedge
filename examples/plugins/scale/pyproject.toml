@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nodedge-example-scale"
+version = "1.0.0"
+requires-python = ">=3.10"
+dependencies = ["nodedge>=0.5.1"]
+
+[project.entry-points."nodedge.plugins"]
+example_scale = "example_scale:plugin"
+
+[tool.setuptools]
+py-modules = ["example_scale"]
