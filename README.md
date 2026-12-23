@@ -49,3 +49,5 @@ Based on [Nodedge](https://github.com/nodedge/nodedge), copyright (c) 2020 Noded
 ## Plugins
 
 The [plugin lifecycle and SDK guide](docs/development/plugin-lifecycle.md) explains trusted discovery, component descriptors, generated blocks and the standalone Scale example.
+
+The [Astro integration audit](docs/development/astro-audit.md) records the current native build and propagation prerequisites for M3.
