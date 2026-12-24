@@ -19,7 +19,7 @@ The initial scientific integration will target [Astro](https://github.com/ludodo
 
 ## Status and development
 
-This is a roadmap, not a claim that the target features already exist. Existing visual modelling, Python code generation and Dats analysis are inherited from upstream. Dependencies and packaging use PDM with a committed lockfile. CI runs regression tests on Windows and Ubuntu with Python 3.11/3.12 and validates built distributions. See the [development workflow](docs/development/pdm.md) and [contribution guide](CONTRIBUTING.rst).
+Nodedge provides a graph editor, execution orchestration and Dats analysis. Computational blocks are supplied by separately installed, explicitly trusted plugins. Dependencies and packaging use PDM with a committed lockfile. CI runs regression tests on Windows and Ubuntu with Python 3.11/3.12 and validates built distributions. See the [development workflow](docs/development/pdm.md) and [contribution guide](CONTRIBUTING.rst).
 
 - [Vision](VISION.md)
 - [Architecture](ARCHITECTURE.md)
@@ -37,10 +37,12 @@ cd nodedge
 pdm use -f 3.11
 pdm lock --check
 pdm sync -G test -G dev
-pdm run start
+pdm run python -m ensurepip --upgrade
+pdm run python -m pip install --no-deps ./plugins/nodedge-basic
+pdm run python -m nodedge --trust-plugin nodedge_basic
 ```
 
-See [examples](examples) for existing models and datasets. The upstream PyPI package is not a release of this independent fork.
+See the [basic plugin guide](plugins/nodedge-basic/README.md) for a runnable model and the separate [numerics plugin](plugins/nodedge-numerics/README.md) for scientific functions. The inherited example models use the old block format and are not executable without their former blocks. No compatibility is promised for that format. The upstream PyPI package is not a release of this independent fork.
 
 ## Acknowledgements and license
 
@@ -49,3 +51,5 @@ Based on [Nodedge](https://github.com/nodedge/nodedge), copyright (c) 2020 Noded
 ## Plugins
 
 The [plugin lifecycle and SDK guide](docs/development/plugin-lifecycle.md) explains trusted discovery, component descriptors, generated blocks and the standalone Scale example.
+
+M2.1 makes all computational blocks independently installable plugins. See the [transition and remaining work](docs/development/plugin-only-transition.md), [ADR-0020](docs/adr/README.md#adr-0020--all-computational-blocks-are-plugins) and the [roadmap](ROADMAP.md).

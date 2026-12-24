@@ -16,10 +16,10 @@ flowchart TD
  APP --> PLUG
 ```
 
-Core must not import Qt, native libraries or concrete adapters. Application services coordinate commands, validation, persistence and runs. GUI renders domain state and submits commands. Runtime adapters implement core contracts. Plugins contribute descriptors, types, executors, widgets and adapters; GUI contributions remain optional.
+Core must not import Qt, native libraries, concrete adapters or computational blocks. All computational blocks and executors are provided by plugins, including the basic-block distribution. The host starts with no computational blocks installed. Application services coordinate commands, validation, persistence and runs. GUI renders domain state and submits commands. Runtime adapters implement core contracts. Plugins contribute descriptors, types, executors, widgets and adapters; GUI contributions remain optional.
 
 ## Migration
-Existing Node creates graphics objects and registers them with Scene; Block mixes evaluation, dirty state and GUI feedback. Extract GraphModel, NodeInstance, PortInstance, Connection and stable IDs first; keep compatibility adapters for Node/Block and existing serialization. Establish regression fixtures before changes. Separate SceneSimulator and SceneCoder from Qt incrementally. Preserve Dats and examples.
+Existing Node creates graphics objects and registers them with Scene; Block mixes evaluation, dirty state and GUI feedback. Extract GraphModel, NodeInstance, PortInstance, Connection and stable IDs first; keep compatibility adapters for Node/Block and existing serialization. Establish regression fixtures before changes. Separate SceneSimulator and SceneCoder from Qt incrementally. Preserve Dats. No existing user projects depend on the old scene format, so migration is not required for the plugin-only transition.
 
 ## Contracts
 - ComponentDescriptor: namespaced stable ID, version, parameters, ports, capabilities, documentation.

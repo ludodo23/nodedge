@@ -4,15 +4,17 @@ Scene Coder module containing :class:`~nodedge.scene_coder.SceneCoder` class.
 """
 import logging
 from pathlib import Path
-from typing import List, Tuple
+from typing import TYPE_CHECKING, List, Tuple
 
 from PySide6.QtCore import QObject, QSettings, QStandardPaths, Signal
 from PySide6.QtWidgets import QFileDialog
 
-from nodedge.blocks import OP_NODE_CUSTOM_OUTPUT
 from nodedge.connector import Socket
 from nodedge.node import Node
 from nodedge.utils import indentCode
+
+if TYPE_CHECKING:
+    from nodedge.scene import Scene
 
 
 class SceneCoder(QObject):
@@ -49,6 +51,11 @@ class SceneCoder(QObject):
         outputNodes: List[Node] = []
 
         nodes = self.scene.nodes
+        if any(getattr(node, "plugin_key", None) for node in nodes):
+            raise NotImplementedError(
+                "Python code generation for plugin components is not supported. "
+                "Run a versioned headless project with the required plugins instead."
+            )
 
         # check if scene is incomplete (i.e., disconnected node)
         # if yes, raise a warning, then go ahead
@@ -65,7 +72,7 @@ class SceneCoder(QObject):
 
         # find all output nodes
         for node in nodes:
-            if node.operationCode is OP_NODE_CUSTOM_OUTPUT:
+            if not node.outputSockets:
                 outputNodes.append(node)
         if not outputNodes:
             # raise error: the scene has no output
@@ -96,7 +103,7 @@ class SceneCoder(QObject):
         outputVarNames: List[str] = []
         for node in outputNodes:
             inputNode = node.getParentNodes()
-            inputVarIndex = orderedNodeList.index(inputNode[0])
+            orderedNodeList.index(inputNode[0])
             outputVarNames.append(node.generateCode())
         generatedCode += "return [" + ", ".join(outputVarNames) + "]"
         self.__logger.debug(orderedNodeList)

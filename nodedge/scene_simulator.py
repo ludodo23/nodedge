@@ -17,7 +17,7 @@ from PySide6.QtCore import (
 )
 from PySide6.QtWidgets import QApplication
 
-from nodedge.blocks import OP_NODE_CUSTOM_OUTPUT, Block
+from nodedge.blocks import Block
 from nodedge.connector import Socket
 from nodedge.node import Node
 from nodedge.serializable import Serializable
@@ -110,7 +110,7 @@ class SolverConfiguration:
 
     @finalTime.setter
     def finalTime(self, value):
-        self._finalTime = float(value)
+        self._finalTime = None if value is None else float(value)
 
     def to_dict(self):
         return {
@@ -190,7 +190,7 @@ class SceneSimulator(QObject, Serializable):
 
         # find all output nodes
         for node in nodes:
-            if node.operationCode is OP_NODE_CUSTOM_OUTPUT:
+            if isinstance(node, Block) and not node.outputSockets:
                 outputNodes.append(node)
         if not outputNodes:
             # raise error: the scene has no output

@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nodedge-numerics"
+version = "0.1.0"
+description = "Scalar and vector numerical components for Nodedge"
+readme = "README.md"
+license = "CECILL-C"
+license-files = ["LICENSE.en", "LICENSE.fr", "LICENSE-MIT.txt", "NOTICE.md"]
+requires-python = ">=3.10"
+dependencies = ["nodedge>=0.6.0", "numpy>=1.26.2,<2"]
+
+[project.entry-points."nodedge.plugins"]
+nodedge_numerics = "nodedge_numerics:plugin"
+
+[tool.setuptools]
+py-modules = ["nodedge_numerics"]

@@ -26,6 +26,8 @@ SOCKET_COLORS = [
     QColor("#FFb54747"),
     QColor("#FFdbe220"),
     QColor("#FF888888"),
+    QColor("#FF27A89A"),  # Array
+    QColor("#FF8A6BC9"),  # Object
 ]
 
 

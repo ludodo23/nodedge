@@ -6,6 +6,7 @@ import re
 from typing import Any
 
 from .graph import NodeInstance, PortDirection, PortInstance
+from .types import TypeDescriptor
 
 _ID = re.compile(r"[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)+")
 _NAME = re.compile(r"[a-z][a-z0-9_]*")
@@ -68,6 +69,7 @@ class Port:
     name: str
     direction: PortDirection
     type_id: str = "float"
+    allow_multiple: bool = False
 
     def __post_init__(self):
         if not isinstance(self.name, str) or not _NAME.fullmatch(self.name):
@@ -75,6 +77,8 @@ class Port:
         object.__setattr__(self, "direction", PortDirection(self.direction))
         if not isinstance(self.type_id, str) or not self.type_id:
             raise ValueError("Invalid port type")
+        if type(self.allow_multiple) is not bool:
+            raise ValueError("Invalid port cardinality")
 
 
 @dataclass(frozen=True)
@@ -128,7 +132,9 @@ class ComponentDescriptor:
     def validate_node(self, node):
         if node.descriptor_id != self.id:
             raise ValueError(f"{self.id}: wrong component ID")
-        expected = tuple((p.name, p.direction, p.type_id, False) for p in self.ports)
+        expected = tuple(
+            (p.name, p.direction, p.type_id, p.allow_multiple) for p in self.ports
+        )
         actual = tuple(
             (p.descriptor_id, p.direction, p.type_id, p.allow_multiple)
             for p in node.ports
@@ -145,7 +151,13 @@ class ComponentDescriptor:
             self.id,
             title=self.title,
             ports=tuple(
-                PortInstance(p.name, p.direction, type_id=p.type_id) for p in self.ports
+                PortInstance(
+                    p.name,
+                    p.direction,
+                    type_id=p.type_id,
+                    allow_multiple=p.allow_multiple,
+                )
+                for p in self.ports
             ),
             parameters={
                 **self.configure(parameters),
@@ -157,6 +169,22 @@ class ComponentDescriptor:
 class ComponentRegistry:
     def __init__(self):
         self._items = {}
+        self._types = {}
+
+    def register_type(self, descriptor):
+        if (
+            not isinstance(descriptor, TypeDescriptor)
+            or not _ID.fullmatch(descriptor.id)
+            or descriptor.id.split(".")[0] in ("core", "nodedge", "legacy", "numpy")
+        ):
+            raise ValueError("Plugin types need a non-reserved namespaced ID")
+        if descriptor.id in self._types:
+            raise ValueError(f"Type already registered: {descriptor.id}")
+        self._types[descriptor.id] = descriptor
+
+    @property
+    def types(self):
+        return tuple(self._types.values())
 
     def register(self, descriptor, executor):
         if not isinstance(descriptor, ComponentDescriptor) or not callable(executor):

@@ -116,6 +116,13 @@ def test_generated_block_and_persistence(qtbot):
     module = example()
     session = PluginSession()
     session.activate(module.plugin())
+    path = (
+        Path(__file__).resolve().parents[1] / "plugins/nodedge-basic/nodedge_basic.py"
+    )
+    spec = importlib.util.spec_from_file_location("test_basic", path)
+    basic = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(basic)
+    session.activate(basic.plugin())
     with editor_blocks(collect_components(session)) as errors:
         assert not errors
         cls = next(
@@ -127,11 +134,13 @@ def test_generated_block_and_persistence(qtbot):
         subwindow = window.newFile()
         window.mdiArea.setActiveSubWindow(subwindow)
         scene = subwindow.widget().scene
-        from nodedge.blocks.custom.constant_block import ConstantBlock
         from nodedge.edge import Edge
 
-        source = ConstantBlock(scene)
-        source.content.edit.setText("4")
+        constant_cls = next(
+            block for block in BLOCKS.values() if block.operationTitle == "Constant"
+        )
+        source = constant_cls(scene)
+        source.params[0].value = 4.0
         block = cls(scene)
         Edge(scene, source.outputSockets[0], block.inputSockets[0])
         with pytest.raises(ValueError):

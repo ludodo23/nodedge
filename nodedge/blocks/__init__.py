@@ -1,7 +1,5 @@
-# -*- coding: utf-8 -*-
+"""Qt block presentation primitives. Computational blocks come from plugins."""
 
-from .autogen import *
-from .custom import *
+from .block import Block
 
-# modules = glob.glob(join(dirname(__file__), "*.py"))
-# __all__ = [basename(f)[:-3] for f in modules if isfile(f) and f.endswith('_block.py')]
+__all__ = ["Block"]

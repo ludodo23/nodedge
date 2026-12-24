@@ -155,3 +155,11 @@ Accepted = direction explicitly endorsed; Proposed = implementation choice for r
 **Alternatives:** CeCILL 2.1 has stronger copyleft; CeCILL-B is permissive. CeCILL-C balances protection of modifications to the covered component with independently licensed extensions. Plugin or IPC boundaries alone do not determine legal independence.
 
 **Consequences:** Verify rights for contributions, exact license texts and distribution notices; unresolved asset and native dependency obligations remain release gates (#4, #60). See https://spdx.org/licenses/CECILL-C.html and https://www.cecill.info/licences/Licence_CeCILL-C_V1-fr.html.
+
+## ADR-0020 — All computational blocks are plugins
+
+**Status:** Accepted
+
+**Decision and context:** Nodedge owns graph composition, typed connections, persistence, execution orchestration and user interfaces. Every computational block and its executor, including basic arithmetic and constants, is supplied through the public plugin API. The host can start without computational plugins. A separately installable basic-block plugin supplies the first reference components. Loading requires explicit trust and project files never cause code installation or imports.
+
+**Consequences:** Remove the direct registration of inherited computational blocks and production reference executors. Treat the inherited block-specific source and code generator as legacy work to remove or extract. Users confirmed that no projects depend on the old format, so no migration is required. Keep applicable upstream and third-party notices when moving code. M2.1 validates headless and graphical execution through the same plugin contract before the dependent milestones continue.

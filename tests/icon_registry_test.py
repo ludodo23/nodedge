@@ -77,7 +77,7 @@ def test_matching_tree_and_menu_icons(qtbot):
             menu_icon = editor.nodeActions[code].icon()
             assert not menu_icon.isNull()
             assert item.icon(0).pixmap(32).toImage() == menu_icon.pixmap(32).toImage()
-    assert codes == set(BLOCKS) and codes
+    assert codes == set(BLOCKS)
 
 
 @pytest.mark.parametrize(

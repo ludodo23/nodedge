@@ -4,6 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "nodedge-example-scale"
+readme = "README.md"
 version = "1.0.0"
 requires-python = ">=3.10"
 dependencies = ["nodedge>=0.5.1"]

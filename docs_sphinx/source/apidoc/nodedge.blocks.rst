@@ -1,14 +1,6 @@
 nodedge.blocks package
 ======================
 
-Subpackages
------------
-
-.. toctree::
-
-   nodedge.blocks.autogen
-   nodedge.blocks.custom
-
 Submodules
 ----------
 
@@ -22,7 +14,6 @@ Submodules
    nodedge.blocks.graphics_block_content
    nodedge.blocks.graphics_input_block_content
    nodedge.blocks.graphics_output_block_content
-   nodedge.blocks.op_node
 
 Module contents
 ---------------

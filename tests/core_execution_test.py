@@ -19,7 +19,7 @@ from nodedge.core import (
     run_workflow,
     validate_graph,
 )
-from nodedge.core.reference import reference_executors, reference_graph
+from tests.reference_fixtures import reference_executors, reference_graph
 
 
 def test_reactive_invalidation_is_transitive_and_skips_unaffected_branch():
@@ -254,11 +254,24 @@ def test_explicit_conversion_executor_is_required_for_unit_change():
 
 
 @pytest.mark.parametrize("mode", ["dataflow", "workflow"])
-def test_reference_cli_runs_with_no_site_packages(mode):
+def test_cli_without_plugin_reports_missing_executor(mode, tmp_path):
+    from nodedge.core.persistence import Project, save_project
+
+    project = tmp_path / "project.json"
+    save_project(Project(reference_graph()), project)
     result = subprocess.run(
-        [sys.executable, "-S", "-m", "nodedge.core", "run", "--mode", mode],
+        [
+            sys.executable,
+            "-S",
+            "-m",
+            "nodedge.core",
+            "run",
+            str(project),
+            "--mode",
+            mode,
+        ],
         capture_output=True,
         text=True,
-        check=True,
     )
-    assert '"sum.value": 5.0' in result.stdout
+    assert result.returncode != 0
+    assert "No executor registered" in result.stderr

@@ -28,8 +28,8 @@ class TypeDescriptor:
             raise ValueError("Type requires an ID and a supported kind")
         if self.dtype not in {"float", "int", "bool", "str"}:
             raise ValueError(f"Unsupported scalar dtype: {self.dtype}")
-        if any(type(n) is not int or n < 0 for n in self.shape):
-            raise ValueError("Shape dimensions must be nonnegative integers")
+        if any(type(n) is not int or n < -1 for n in self.shape):
+            raise ValueError("Shape dimensions must be nonnegative integers or -1")
         if (self.kind == "array") != bool(self.shape):
             raise ValueError("Only arrays require a nonempty shape")
         if self.fields and self.kind != "record":
@@ -142,12 +142,21 @@ class TypeRegistry:
                 self.validate_value(field_type, value[name], _seen | {type_id})
             return
 
-        def check(item, shape):
+        dimensions: dict[int, int] = {}
+
+        def check(item, shape, axis=0):
             if shape:
-                if not isinstance(item, (list, tuple)) or len(item) != shape[0]:
+                if not isinstance(item, (list, tuple)):
+                    raise ValueError(f"Expected shape {descriptor.shape} for {type_id}")
+                size = len(item)
+                if shape[0] == -1:
+                    previous = dimensions.setdefault(axis, size)
+                    if previous != size:
+                        raise ValueError(f"Expected rectangular shape for {type_id}")
+                elif size != shape[0]:
                     raise ValueError(f"Expected shape {descriptor.shape} for {type_id}")
                 for child in item:
-                    check(child, shape[1:])
+                    check(child, shape[1:], axis + 1)
             else:
                 allowed = {
                     "float": (int, float),

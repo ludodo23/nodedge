@@ -83,7 +83,7 @@ def test_array_record_and_scalar_value_validation():
         {"kind": "unknown"},
         {"shape": (3,)},
         {"kind": "array"},
-        {"kind": "array", "shape": (-1,)},
+        {"kind": "array", "shape": (-2,)},
         {"fields": (("x", "float"),)},
     ],
 )

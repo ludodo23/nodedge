@@ -390,15 +390,46 @@ class Scene(Serializable):
             rawData = file.read()
             try:
                 data = json.loads(rawData)
-                self.deserialize(data)
+                # Resolve every component before mutating the existing scene.
+                for node in data.get("nodes", []):
+                    if "operationCode" not in node:
+                        continue
+                    component = node.get("component")
+                    if component is not None and not isinstance(component, dict):
+                        raise InvalidFile("Invalid component reference in model.")
+                    reference = component if component is not None else {}
+                    name = reference.get("id", f"operation {node['operationCode']}")
+                    version = reference.get("version", "unknown")
+                    try:
+                        cls = self.getNodeClassFromData(node)
+                    except OperationCodeNotRegistered as exc:
+                        raise InvalidFile(
+                            f"Component {name}@{version} is unavailable. "
+                            "Install and explicitly enable the required plugin."
+                        ) from exc
+                    if component is not None:
+                        if getattr(cls, "plugin_key", None) != (name, version):
+                            raise InvalidFile(
+                                f"Component {name}@{version} is incompatible with the installed plugin."
+                            )
+                        try:
+                            cls.validate_serialized(node)
+                        except (ValueError, TypeError) as exc:
+                            raise InvalidFile(
+                                f"Component {name}@{version} is incompatible: {exc}"
+                            ) from exc
+                if not self.deserialize(data):
+                    raise InvalidFile("The model could not be loaded.")
                 self.isModified = False
                 self.filename = filename
+            except InvalidFile:
+                raise
             except json.JSONDecodeError:
                 raise InvalidFile(
                     f"{os.path.basename(filename)} is not a valid JSON file"
                 )
             except Exception as e:
-                dumpException(e)
+                raise InvalidFile(f"Unable to load model: {e}") from e
 
     def serialize(self) -> OrderedDict:
         """
@@ -541,7 +572,6 @@ class Scene(Serializable):
                 self.simulator.deserialize(simulatorData)
             return True
         except Exception as e:
-
             dumpException(e)
             return False
 

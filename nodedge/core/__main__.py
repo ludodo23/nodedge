@@ -4,17 +4,16 @@ import argparse
 from dataclasses import asdict
 import json
 
-from .execution import ReactiveDataflow, RunPlan, run_workflow
+from .execution import ExecutorRegistry, ReactiveDataflow, RunPlan, run_workflow
 from .migration import migrate_legacy
 from .persistence import load_project, save_project
-from .reference import reference_executors, reference_graph
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     run = commands.add_parser("run")
-    run.add_argument("project", nargs="?", help="Defaults to the reference graph")
+    run.add_argument("project", help="Versioned project file")
     run.add_argument("--mode", choices=("dataflow", "workflow"), default="dataflow")
     run.add_argument("--trust-plugin", action="append", default=[])
     migrate = commands.add_parser("migrate")
@@ -28,10 +27,10 @@ def main():
             save_project(migration.project, args.destination)
             print(json.dumps([asdict(d) for d in migration.diagnostics], indent=2))
             return 0
-        project = load_project(args.project) if args.project else None
-        graph = project.graph if project else reference_graph()
-        types = project.types if project else None
-        executors = reference_executors()
+        project = load_project(args.project)
+        graph = project.graph
+        types = project.types
+        executors = ExecutorRegistry()
         from .plugins import PluginSession, collect_components, discover_plugins
 
         session = PluginSession()
@@ -40,7 +39,16 @@ def main():
             session.close()
             raise ValueError(f"Plugin loading failed: {errors}")
         try:
-            for descriptor, executor in collect_components(session).components:
+            contributions = collect_components(session)
+            for descriptor in contributions.types:
+                try:
+                    existing = types.get(descriptor.id)
+                except ValueError:
+                    types.register(descriptor)
+                else:
+                    if existing != descriptor:
+                        raise ValueError(f"Incompatible plugin type: {descriptor.id}")
+            for descriptor, executor in contributions.components:
                 if (
                     args.mode == "dataflow"
                     and "reactive" not in descriptor.capabilities
