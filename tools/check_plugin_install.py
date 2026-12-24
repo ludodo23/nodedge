@@ -169,6 +169,13 @@ def main():
     from nodedge.mdi_window import MdiWindow
 
     app = QApplication([])
+    kinds, factory = registry.widgets["example.lcd"]
+    display = factory(None)
+    display.setValue(14)
+    display.show()
+    app.processEvents()
+    assert "number" in kinds and display.value() == 14 and not display.grab().isNull()
+    display.close()
     with editor_blocks(registry) as errors:
         assert not errors, errors
         cls = next(

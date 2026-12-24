@@ -5,9 +5,9 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "nodedge-example-scale"
 readme = "README.md"
-version = "1.0.0"
+version = "1.1.0"
 requires-python = ">=3.10"
-dependencies = ["nodedge>=0.5.1"]
+dependencies = ["nodedge>=0.7.0"]
 
 [project.entry-points."nodedge.plugins"]
 example_scale = "example_scale:plugin"

@@ -1,0 +1,179 @@
+{
+  "format": "nodedge.project",
+  "schema_version": 1,
+  "graph": {
+    "nodes": [
+      {
+        "id": "a1b9a729-7e8a-497f-bd6c-b0098fced56f",
+        "descriptor_id": "basic.constant",
+        "title": "Constant",
+        "parameters": {
+          "value": 2,
+          "__component_version__": "1"
+        },
+        "ports": [
+          {
+            "descriptor_id": "value",
+            "direction": "output",
+            "id": "1cc23fdf-b110-42b8-9162-2c7b02511878",
+            "type_id": "float",
+            "allow_multiple": true
+          }
+        ]
+      },
+      {
+        "id": "989a78c0-6216-463b-8eed-db6ddd872953",
+        "descriptor_id": "basic.constant",
+        "title": "Constant",
+        "parameters": {
+          "value": 3,
+          "__component_version__": "1"
+        },
+        "ports": [
+          {
+            "descriptor_id": "value",
+            "direction": "output",
+            "id": "67a372b2-97cc-4b87-8b0d-ed27144be2b8",
+            "type_id": "float",
+            "allow_multiple": true
+          }
+        ]
+      },
+      {
+        "id": "ee8e9bc8-3672-4dfd-8333-26d67ed7b33d",
+        "descriptor_id": "basic.add",
+        "title": "Add",
+        "parameters": {
+          "__component_version__": "1"
+        },
+        "ports": [
+          {
+            "descriptor_id": "left",
+            "direction": "input",
+            "id": "93521edd-34ad-4702-8c89-c273ea9e5359",
+            "type_id": "float",
+            "allow_multiple": false
+          },
+          {
+            "descriptor_id": "right",
+            "direction": "input",
+            "id": "be43cab4-edf8-4342-9209-fa2338dfecb7",
+            "type_id": "float",
+            "allow_multiple": false
+          },
+          {
+            "descriptor_id": "result",
+            "direction": "output",
+            "id": "fa476b3b-3501-4f62-b94e-63d8039881de",
+            "type_id": "float",
+            "allow_multiple": true
+          }
+        ]
+      }
+    ],
+    "connections": [
+      {
+        "source_port_id": "1cc23fdf-b110-42b8-9162-2c7b02511878",
+        "target_port_id": "93521edd-34ad-4702-8c89-c273ea9e5359",
+        "id": "05b36afe-d2b4-4ab4-bc34-7a279c055c3f"
+      },
+      {
+        "source_port_id": "67a372b2-97cc-4b87-8b0d-ed27144be2b8",
+        "target_port_id": "be43cab4-edf8-4342-9209-fa2338dfecb7",
+        "id": "f4ec654d-2b2a-4017-a602-0743f5fd4cd6"
+      }
+    ]
+  },
+  "types": [
+    {
+      "id": "any",
+      "kind": "any",
+      "dtype": "float",
+      "shape": [],
+      "unit": null,
+      "dimension": null,
+      "frame": null,
+      "epoch": null,
+      "fields": []
+    },
+    {
+      "id": "float",
+      "kind": "scalar",
+      "dtype": "float",
+      "shape": [],
+      "unit": null,
+      "dimension": null,
+      "frame": null,
+      "epoch": null,
+      "fields": []
+    },
+    {
+      "id": "int",
+      "kind": "scalar",
+      "dtype": "int",
+      "shape": [],
+      "unit": null,
+      "dimension": null,
+      "frame": null,
+      "epoch": null,
+      "fields": []
+    },
+    {
+      "id": "bool",
+      "kind": "scalar",
+      "dtype": "bool",
+      "shape": [],
+      "unit": null,
+      "dimension": null,
+      "frame": null,
+      "epoch": null,
+      "fields": []
+    },
+    {
+      "id": "str",
+      "kind": "scalar",
+      "dtype": "str",
+      "shape": [],
+      "unit": null,
+      "dimension": null,
+      "frame": null,
+      "epoch": null,
+      "fields": []
+    }
+  ],
+  "layout": {},
+  "metadata": {
+    "description": "2 + 3 with independently installed basic plugin",
+    "panel": {
+      "version": 1,
+      "rows": [
+        {
+          "id": "first-operand",
+          "kind": "panel.control",
+          "label": "First operand",
+          "path": "nodes/a1b9a729-7e8a-497f-bd6c-b0098fced56f/parameters/value",
+          "writable": true
+        },
+        {
+          "id": "second-operand",
+          "kind": "panel.control",
+          "label": "Second operand",
+          "path": "nodes/989a78c0-6216-463b-8eed-db6ddd872953/parameters/value",
+          "writable": true
+        },
+        {
+          "id": "value",
+          "kind": "panel.value",
+          "label": "Sum",
+          "path": "nodes/ee8e9bc8-3672-4dfd-8333-26d67ed7b33d/outputs/fa476b3b-3501-4f62-b94e-63d8039881de"
+        },
+        {
+          "id": "plot",
+          "kind": "panel.plot",
+          "label": "Sum history",
+          "path": "nodes/ee8e9bc8-3672-4dfd-8333-26d67ed7b33d/outputs/fa476b3b-3501-4f62-b94e-63d8039881de"
+        }
+      ]
+    }
+  }
+}

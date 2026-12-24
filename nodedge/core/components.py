@@ -170,6 +170,26 @@ class ComponentRegistry:
     def __init__(self):
         self._items = {}
         self._types = {}
+        self._widgets = {}
+
+    def register_widget(self, name, kinds, factory):
+        """Register a lazy read-only view factory without importing Qt."""
+        if (
+            not isinstance(name, str)
+            or not _ID.fullmatch(name)
+            or name.startswith("panel.")
+            or name in self._widgets
+            or not isinstance(kinds, tuple)
+            or not kinds
+            or set(kinds) - {"number", "integer", "boolean", "string"}
+            or not callable(factory)
+        ):
+            raise ValueError(f"Invalid or duplicate widget: {name}")
+        self._widgets[name] = (kinds, factory)
+
+    @property
+    def widgets(self):
+        return self._widgets.copy()
 
     def register_type(self, descriptor):
         if (
