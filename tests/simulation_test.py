@@ -1,4 +1,5 @@
 from dataclasses import replace
+import gc
 import json
 import math
 from pathlib import Path
@@ -11,6 +12,18 @@ from nodedge.core.persistence import project_to_dict, Project
 from nodedge.core.plugins import PluginSession, collect_components
 from nodedge.core.runtime import Runtime, replay
 from nodedge.core.simulation import RunConfig, Model, Solver
+
+
+@pytest.fixture(scope="module", autouse=True)
+def finalize_pending_widgets():
+    """Drain Qt teardown on the GUI thread before starting background workers."""
+    from PySide6.QtCore import QCoreApplication, QEvent
+
+    app = QCoreApplication.instance()
+    if app is not None:
+        app.sendPostedEvents(None, QEvent.DeferredDelete)
+        gc.collect()
+        app.sendPostedEvents(None, QEvent.DeferredDelete)
 
 
 @pytest.fixture

@@ -186,6 +186,7 @@ def test_itemAt(qtbot: QtBot):
 
 def test_onSelectedItems(qtbot: QtBot):
     window = MdiWindow()
+    qtbot.addWidget(window)
     window.show()
 
     subWindow = window.newFile()
@@ -238,12 +239,12 @@ def test_onSelectedItems(qtbot: QtBot):
     # Simulate the scene is not modified
     # to avoid opening a QMessageBox asking to save modifications.
     scene.isModified = False
-    window.close()
 
 
 @pytest.mark.parametrize("execution_number", range(5))
 def test_undo_crash_without_details(execution_number, qtbot):
     window = MdiWindow()
+    qtbot.addWidget(window)
     window.show()
 
     subWindow = window.newFile()
@@ -259,5 +260,3 @@ def test_undo_crash_without_details(execution_number, qtbot):
         scene.nodes[0].pos = pos
         scene.history.store("Change node position")
         scene.history.undo()
-
-    window.close()
