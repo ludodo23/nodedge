@@ -9,7 +9,7 @@ An independent fork evolving Nodedge into a generic, extensible engineering envi
 | Workspace | Purpose |
 |---|---|
 | Model Designer | Visual composition of typed engineering models |
-| Panel Designer | Custom scientific GUIs and data binding |
+| [Panel Designer](docs/development/panel-designer.md) | Create and run project panels with validated controls and live plots |
 | Simulation Studio | Configure, execute and monitor simulations |
 | Data Analyzer | Explore, compare and export results, building on Dats |
 

@@ -9,7 +9,7 @@ No dates are committed. Each milestone closes only after its exit criteria are m
 | M2 Plugin Ecosystem | SDK, descriptors, discovery | External example plugin loads and generates a component/editor |
 | M2.1 Plugin-only blocks | Extract computational blocks into independently installed plugins | Empty host, basic plugin and selected stateless numerical capabilities verified headlessly and in the editor; exclusions documented |
 | M3 Astro Workbench | Native bindings and orbit demo | Reference propagation runs headlessly and plots reproducible results |
-| M4 Panel Designer | Widgets and binding | Saved custom panel controls a reference model and displays results |
+| [M4 Panel Designer](docs/development/panel-designer.md) | Ordered layouts, widget plugins, validated bindings and live scalar plots | Saved custom panel controls a reference model and displays results |
 | M5 Simulation Runtime | Lifecycle, isolation, telemetry, stateful plugin components | Local and isolated runs support cancellation and result manifests; remote prototype subject to review |
 | M6 ECSS SMP Integration | Catalogue, assembly, adapter | Reference kernel scenario configured, executed and inspected; compliance scope documented |
 | M7 Production Readiness | Packaging, quality, docs | Release artifacts, regression tests and documented supported platforms |

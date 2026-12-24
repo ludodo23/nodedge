@@ -19,7 +19,18 @@ def scale(inputs, params, context):
     return {"scaled": inputs["value"] * params["factor"]}
 
 
+def create_lcd(parent):
+    from PySide6.QtWidgets import QLCDNumber
+
+    class Display(QLCDNumber):
+        def setValue(self, value):
+            self.display(value)
+
+    return Display(12, parent)
+
+
 def activate(context):
+    context.components.register_widget("example.lcd", ("number", "integer"), create_lcd)
     context.components.register(DESCRIPTOR, scale)
 
 
