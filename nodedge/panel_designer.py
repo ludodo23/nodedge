@@ -21,7 +21,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
-from pyqtgraph import PlotWidget
+from pyqtgraph import PlotWidget, mkPen
 
 from .core.execution import CancellationToken
 from .core.panels import Panel, PanelModel, Widget
@@ -35,7 +35,13 @@ class Trace(PlotWidget):
         self.setLabel("bottom", "Completed runs")
         self.samples = deque(maxlen=256)
         self.count = 0
-        self.curve = self.plot(pen="#47bdde")
+        self.showGrid(x=True, y=True, alpha=0.15)
+        self.curve = self.plot(
+            pen=mkPen("#47bdde", width=2),
+            symbol="o",
+            symbolSize=5,
+            symbolBrush="#47bdde",
+        )
 
     def setValue(self, value):
         self.samples.append(value)
@@ -95,6 +101,7 @@ class Designer(QDialog):
         self.save = button(bar, "Save project as…", self.save_as)
         self.start = button(bar, "Run panel", lambda: self.attempt(self.run))
         self.rows = QListWidget()
+        self.rows.setSpacing(4)
         self.rows.currentRowChanged.connect(self.select)
         column.addWidget(self.rows)
         self.config = QWidget()
@@ -182,8 +189,11 @@ class Designer(QDialog):
 
     def refresh(self, index):
         self.rows.clear()
-        for row in self.model.panel.rows:
-            self.rows.addItem(f"{row.label}   ·   {row.kind}   ·   {row.path}")
+        for position, row in enumerate(self.model.panel.rows):
+            kind = self.kind.itemText(self.kind.findData(row.kind))
+            binding = self.path.itemText(self.path.findData(row.path))
+            self.rows.addItem(f"{row.label}   ·   {kind}   ·   {binding}")
+            self.rows.item(position).setToolTip(row.path)
         self.rows.setCurrentRow(min(index, self.rows.count() - 1))
         self.start.setEnabled(bool(self.rows.count()))
 
