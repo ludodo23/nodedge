@@ -15,7 +15,7 @@ from nodedge.core import (
     save_project,
 )
 from nodedge.core.persistence import project_from_dict, project_to_dict
-from nodedge.core.reference import reference_graph
+from tests.reference_fixtures import reference_graph
 
 ROOT = Path(__file__).resolve().parents[1]
 LEGACY_EXAMPLES = sorted((ROOT / "examples").glob("**/*.json"))

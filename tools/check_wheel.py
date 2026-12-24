@@ -7,12 +7,14 @@ import sys
 from PySide6.QtWidgets import QApplication
 
 from nodedge.application_styler import ApplicationStyler
-from nodedge.blocks.autogen.maths.add_block import NumpyAddBlock
+from nodedge.blocks.block import Block
+from nodedge.blocks.block_config import BLOCKS
 from nodedge.icon_registry import IconRegistry
 from nodedge.nodedge_app_window import NodedgeAppWindow
 
 
 def main():
+    assert not BLOCKS, "The host unexpectedly registered computational blocks"
     dist = distribution("nodedge")
     assert (
         Path(dist.locate_file("nodedge"))
@@ -49,7 +51,7 @@ def main():
     scene = subwindow.widget().scene
     blocks = []
     for i, status in enumerate(("ready", "dirty", "invalid")):
-        node = NumpyAddBlock(scene)
+        node = Block(scene)
         node.pos = (-100, -140 + i * 110)
         node.isDirty = status != "ready"
         node.isInvalid = status == "invalid"

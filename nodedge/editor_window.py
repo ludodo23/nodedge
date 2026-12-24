@@ -946,7 +946,11 @@ class EditorWindow(QMainWindow):
         if self.currentEditorWidget is not None:
             coder: SceneCoder = self.currentEditorWidget.scene.coder
             if coder is not None:
-                self.currentEditorWidget.scene.coder.generateCodeAndSave()
+                try:
+                    self.currentEditorWidget.scene.coder.generateCodeAndSave()
+                except NotImplementedError as exc:
+                    QMessageBox.warning(self, "Code generation unavailable", str(exc))
+                    return
                 successStr = f"File saved to {coder.filename}"
                 logger.debug(successStr)
                 self.statusBar().showMessage(successStr, 5000)

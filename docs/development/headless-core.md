@@ -1,3 +1,5 @@
+> **M2.1 update** The host no longer registers computational executors. The built-in reference graph was moved to the test suite. Install the [basic plugin](../../plugins/nodedge-basic/README.md) and pass `--trust-plugin nodedge_basic` to execute its reference project. Legacy scene migration preserves data but does not restore removed built-in operations.
+
 # Headless core — M1
 
 `nodedge.core` uses only the standard library: graph identity, scientific types,
@@ -6,13 +8,12 @@ validation, versioned persistence, legacy migration and two execution modes.
 ## Reference commands
 
 ```text
-pdm run python -S -m nodedge.core run
-pdm run python -S -m nodedge.core run --mode workflow
+pdm run python -m nodedge.core run plugins/nodedge-basic/examples/addition.project.json --mode dataflow --trust-plugin nodedge_basic
+pdm run python -m nodedge.core run plugins/nodedge-basic/examples/addition.project.json --mode workflow --trust-plugin nodedge_basic
 pdm run python -S -m nodedge.core migrate examples/calculator/calculator.json calculator.project.json
 ```
 
-Both reference modes compute 2 + 3 = 5 without Qt or site packages. The CLI only
-registers `core.constant` and `core.add`; project files never import executors.
+Both reference modes compute 2 + 3 = 5 without Qt using the explicitly trusted plugin. The CLI registers no built-in computational executors; project files never import executors.
 
 ## Identity and scientific types
 
@@ -21,12 +22,12 @@ IDs identify component definitions independently. Edits and serialization retain
 IDs. New editor objects also use UUIDs; old numeric IDs remain readable and
 clipboard copies receive fresh IDs. Disconnect before modifying connected ports.
 
-`TypeDescriptor` supports scalar, fixed-shape array and record types with dtype,
+`TypeDescriptor` supports scalar, array and record types with dtype,
 unit, physical dimension, optional frame and epoch. `TypeRegistry` registers
 metadata and trusted conversion functions. Connections require matching concrete
 metadata; `any` permits dynamic values. Runtime values are checked at concrete
 ports. Arrays use nested lists/tuples, records dictionaries, and floats accept
-finite Python int/float values (excluding bool).
+finite Python int/float values (excluding bool). Array dimensions of `-1` allow a variable length while retaining rectangular shape. A dimension of `0` means exactly zero elements.
 
 Use `register_conversion(source, target, function)` and `convert(value, source,
 target)` inside an explicit conversion executor. Links never convert implicitly.

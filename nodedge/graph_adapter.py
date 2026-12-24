@@ -27,36 +27,69 @@ def graph_from_scene(scene: "Scene") -> GraphModel:
     """
     graph = GraphModel()
     for node in scene.nodes:
-        ports = tuple(
-            PortInstance(
-                id=f"legacy:port:{socket.id}",
-                descriptor_id=f"{direction.value}:{socket.index}",
-                direction=direction,
-                type_id=f"legacy:socket-type:{socket.socketType.value}",
-                allow_multiple=socket.allowMultiEdges,
+        descriptor = getattr(node, "plugin_descriptor", None)
+        if descriptor is not None:
+            socket_groups = {
+                PortDirection.INPUT: iter(node.inputSockets),
+                PortDirection.OUTPUT: iter(node.outputSockets),
+            }
+            expected_counts = {
+                direction: sum(port.direction == direction for port in descriptor.ports)
+                for direction in (PortDirection.INPUT, PortDirection.OUTPUT)
+            }
+            if (
+                len(node.inputSockets) != expected_counts[PortDirection.INPUT]
+                or len(node.outputSockets) != expected_counts[PortDirection.OUTPUT]
+            ):
+                raise ValueError(f"{descriptor.id}: incompatible graphical ports")
+            ports = tuple(
+                PortInstance(
+                    id=f"legacy:port:{socket.id}",
+                    descriptor_id=spec.name,
+                    direction=spec.direction,
+                    type_id=spec.type_id,
+                    allow_multiple=socket.allowMultiEdges,
+                )
+                for spec in descriptor.ports
+                for socket in (next(socket_groups[spec.direction]),)
             )
-            for direction, sockets in (
-                (PortDirection.INPUT, node.inputSockets),
-                (PortDirection.OUTPUT, node.outputSockets),
+            descriptor_id = descriptor.id
+            parameters = descriptor.configure(
+                {p.name: deepcopy(p.value) for p in node.params}
             )
-            for socket in sockets
-        )
-        operation_code = getattr(node, "operationCode", None)
-        descriptor_id = (
-            f"legacy:operation:{operation_code}"
-            if operation_code is not None
-            else f"legacy:class:{type(node).__module__}.{type(node).__qualname__}"
-        )
+            parameters["__component_version__"] = descriptor.version
+        else:
+            ports = tuple(
+                PortInstance(
+                    id=f"legacy:port:{socket.id}",
+                    descriptor_id=f"{direction.value}:{socket.index}",
+                    direction=direction,
+                    type_id=f"legacy:socket-type:{socket.socketType.value}",
+                    allow_multiple=socket.allowMultiEdges,
+                )
+                for direction, sockets in (
+                    (PortDirection.INPUT, node.inputSockets),
+                    (PortDirection.OUTPUT, node.outputSockets),
+                )
+                for socket in sockets
+            )
+            operation_code = getattr(node, "operationCode", None)
+            descriptor_id = (
+                f"legacy:operation:{operation_code}"
+                if operation_code is not None
+                else f"legacy:class:{type(node).__module__}.{type(node).__qualname__}"
+            )
+            parameters = {
+                param.name: deepcopy(param.value)
+                for param in getattr(node, "params", ())
+            }
         graph.add_node(
             NodeInstance(
                 id=f"legacy:node:{node.id}",
                 descriptor_id=descriptor_id,
                 title=node.title,
                 ports=ports,
-                parameters={
-                    param.name: deepcopy(param.value)
-                    for param in getattr(node, "params", ())
-                },
+                parameters=parameters,
             )
         )
     for edge in scene.edges:
