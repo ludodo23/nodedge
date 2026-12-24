@@ -10,7 +10,7 @@ An independent fork evolving Nodedge into a generic, extensible engineering envi
 |---|---|
 | Model Designer | Visual composition of typed engineering models |
 | [Panel Designer](docs/development/panel-designer.md) | Create and run project panels with validated controls and live plots |
-| Simulation Studio | Configure, execute and monitor simulations |
+| [Simulation Studio](docs/development/simulation-studio.md) | Run, step and replay simulations with plugin solvers and Dats |
 | Data Analyzer | Explore, compare and export results, building on Dats |
 
 Target execution modes: reactive dataflow, explicit workflow/batch execution, and time-driven or event-driven simulation. Interactive panels are clients of these runtimes.

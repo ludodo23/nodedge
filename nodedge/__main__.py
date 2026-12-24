@@ -80,6 +80,18 @@ def run_gui(argv, registry=None, errors=None) -> int:
             dialog.deleteLater()
 
         window.mdiWindow.viewMenu.addAction("Plugin Manager…", open_manager)
+
+        def open_studio():
+            from nodedge.simulation_studio import Studio
+
+            dialog = Studio(registry.simulation, window)
+            dialog.exec()
+            if dialog.dataset and window.datsWindow.openLog(dialog.dataset):
+                window.datsWindow.plotCurves([dialog.signal.currentText()])
+                window.mainWidget.setCurrentWidget(window.datsWindow)
+            dialog.deleteLater()
+
+        window.mdiWindow.viewMenu.addAction("Simulation Studio…", open_studio)
     setupLogging()
 
     # window = MdiWindow()

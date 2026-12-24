@@ -47,6 +47,8 @@ class PluginManager(QDialog):
             ("Create plugin…", self.scaffold),
             ("Install Basic", lambda: self.bundled("basic")),
             ("Install Numerics", lambda: self.bundled("numerics")),
+            ("Install Dynamics", lambda: self.bundled("dynamics")),
+            ("Install Solvers", lambda: self.bundled("solvers")),
         ]:
             button = QPushButton(label)
             button.setAutoDefault(False)
@@ -140,8 +142,9 @@ class PluginManager(QDialog):
         )
 
     def bundled(self, name):
+        tag = "v0.9.0" if name in ("solvers", "dynamics") else "v0.7.0"
         self.install(
-            github_source("ludodo23/nodedge@v0.7.0")
+            github_source(f"ludodo23/nodedge@{tag}")
             + f"#subdirectory=plugins/nodedge-{name}"
         )
 
