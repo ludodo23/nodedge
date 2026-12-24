@@ -17,6 +17,10 @@ Target execution modes: reactive dataflow, explicit workflow/batch execution, an
 
 The initial scientific integration will target [Astro](https://github.com/ludodo23/astro); external C++ ECSS SMP kernels are a later milestone.
 
+## Create a plugin
+
+Choose **View → Plugin Manager → Create plugin…** in the model editor or run `nodedge plugin create mechanics`. Follow the [one-file plugin guide](docs/development/create-plugin.md) to turn Python functions into blocks.
+
 ## Status and development
 
 Nodedge provides a graph editor, execution orchestration and Dats analysis. Computational blocks are supplied by separately installed, explicitly trusted plugins. Dependencies and packaging use PDM with a committed lockfile. CI runs regression tests on Windows and Ubuntu with Python 3.11/3.12 and validates built distributions. See the [development workflow](docs/development/pdm.md) and [contribution guide](CONTRIBUTING.rst).
