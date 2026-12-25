@@ -23,8 +23,11 @@ class Provider:
     backends: tuple[str, ...] = ("thread",)
     controls: frozenset[str] = frozenset()
     reproducible: bool = False
+    editor: Callable | None = None
 
     def __post_init__(self):
+        if self.editor is not None and not callable(self.editor):
+            raise ValueError("Invalid runtime editor")
         if not all(
             isinstance(s, str) and s.strip()
             for s in (self.id, self.title, self.version)

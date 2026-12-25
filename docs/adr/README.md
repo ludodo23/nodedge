@@ -179,3 +179,11 @@ The selected runtime owns the simulated clock, scheduling, physical state and in
 For M3, use Astro mode B exclusively. The planned nodedge-runtime-astro adapter delegates propagation to the bound Astro engine. If a standalone propagator is unavailable, the integration remains pending. Substituting Nodedge time steps or a host solver would change the scientific contract. For M6 the SMP simulator retains its scheduler and time keeper. The host can request lifecycle transitions and observe results. No second clock or scheduler is introduced.
 
 M5.1 validates the boundary with an independent recorded timeline provider. Real Astro bindings, orbital metadata, precision tests and XSMP services remain separate milestones.
+
+## ADR-0023 — Share SMP documents and isolate kernel adapters
+
+**Status** Accepted for M6.
+
+Use a separate nodedge-smp distribution for catalogue descriptors, validation, document generation and the optional Qt editor. A runtime can supply a lazy configuration editor to Studio. The host passes a parent and a project path and receives a saved path or cancellation. Headless loading stays independent of Qt.
+
+Cadence is the first reference implementation. The nodedge-runtime-cadence plugin starts its Level 2 launcher in a separate process. Cadence owns scheduling, time, component lifecycle and execution. Native libraries remain an operator trust decision outside project files. Each future adapter must demonstrate its own document coverage, loading rules, control semantics and telemetry against a pinned kernel. See the [profile and reference test](../development/smp.md).

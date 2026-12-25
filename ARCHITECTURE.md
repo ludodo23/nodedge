@@ -42,3 +42,5 @@ Proposed project directory: project.yaml, graphs/, panels/, scenarios/, smp/, da
 
 ## Development
 PDM, pyproject.toml and committed pdm.lock; retain existing installation until migration passes. Python 3.12+ proposed pending dependency audit. Ruff, Mypy, pytest/pytest-qt, CI and documentation. Native build managed separately. Test domain without Qt, GUI with Qt, plugin contracts and end-to-end reference scenarios. No big-bang rewrite.
+
+M6 implements [ADR-0023](docs/adr/README.md#adr-0023--share-smp-documents-and-isolate-kernel-adapters). Studio delegates project editing to the selected provider. Only the Cadence adapter handles native module selection, child process cleanup and CSV telemetry. See the [SMP profile](docs/development/smp.md).

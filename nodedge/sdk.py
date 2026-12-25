@@ -126,6 +126,7 @@ class Plugin:
         backends=("thread",),
         controls=(),
         reproducible=False,
+        editor=None,
     ):
         """Expose a factory for a runtime that supplies its own time and signals."""
         from .core.providers import Provider
@@ -142,6 +143,7 @@ class Plugin:
                 tuple(backends),
                 frozenset(controls),
                 reproducible,
+                editor,
             )
             return factory
 
