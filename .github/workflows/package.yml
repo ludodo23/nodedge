@@ -45,6 +45,11 @@ jobs:
           python -I nodedge-smoke/nodedge_smoke.py
           nodedge plugin check nodedge-smoke/nodedge_smoke.py
           python -I "$GITHUB_WORKSPACE/tools/check_plugin_creation.py"
+          python -m pip install --no-deps "$GITHUB_WORKSPACE/plugins/nodedge-dynamics" "$GITHUB_WORKSPACE/plugins/nodedge-solvers"
+          python -m pip check
+          trust=(--trust-plugin nodedge_dynamics --trust-plugin nodedge_solvers)
+          manifest=$(python -I -m nodedge.core simulate --backend process --example dynamics.mass_spring_damper --solver solvers.rk4 "${trust[@]}")
+          python -I -m nodedge.core replay "$manifest" "${trust[@]}"
       - uses: actions/upload-artifact@v4
         with:
           name: wheel-screenshots

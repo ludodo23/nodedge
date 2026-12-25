@@ -119,7 +119,11 @@ class ComponentDescriptor:
             {p.name for p in self.parameters}
         ) != len(self.parameters):
             raise ValueError("Duplicate port or parameter")
-        if not self.capabilities or set(self.capabilities) - {"workflow", "reactive"}:
+        if not self.capabilities or set(self.capabilities) - {
+            "workflow",
+            "reactive",
+            "simulation",
+        }:
             raise ValueError("Invalid capabilities")
 
     def configure(self, values):
@@ -170,6 +174,9 @@ class ComponentRegistry:
     def __init__(self):
         self._items = {}
         self._types = {}
+        from .simulation import SimulationRegistry
+
+        self.simulation = SimulationRegistry()
         self._widgets = {}
 
     def register_widget(self, name, kinds, factory):

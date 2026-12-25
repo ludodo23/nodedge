@@ -12,6 +12,9 @@ from .persistence import load_project, save_project
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
+    from . import simulation_cli
+
+    simulation_cli.arguments(commands)
     run = commands.add_parser("run")
     run.add_argument("project", help="Versioned project file")
     run.add_argument("--mode", choices=("dataflow", "workflow"), default="dataflow")
@@ -21,6 +24,8 @@ def main():
     migrate.add_argument("destination")
     args = parser.parse_args()
     try:
+        if args.command in ("simulate", "replay"):
+            return simulation_cli.execute(args)
         if args.command == "migrate":
             with open(args.source, encoding="utf-8") as stream:
                 migration = migrate_legacy(json.load(stream))

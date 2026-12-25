@@ -67,6 +67,7 @@ class PluginSession:
         try:
             plugin.activate(context)
             for _, active in self._active.values():
+                active.components.simulation.check(context.components.simulation)
                 if active.components.widgets.keys() & context.components.widgets.keys():
                     raise ValueError("Duplicate plugin widget IDs")
             known = {
@@ -138,6 +139,7 @@ def collect_components(session: PluginSession):
     """Collect active contributions without allowing partial or duplicate IDs."""
     registry = ComponentRegistry()
     for _, context in session._active.values():
+        registry.simulation.merge(context.components.simulation)
         for name, (kinds, factory) in context.components.widgets.items():
             registry.register_widget(name, kinds, factory)
         for descriptor in context.components.types:

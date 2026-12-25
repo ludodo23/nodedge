@@ -100,7 +100,7 @@ Accepted = direction explicitly endorsed; Proposed = implementation choice for r
 
 ## ADR-0013 — Runtime adapters
 
-**Status:** Proposed
+**Status:** Accepted for local execution in M5
 
 **Decision and context:** Separate execution contracts from in-process, subprocess and remote deployment.
 
@@ -163,3 +163,9 @@ Accepted = direction explicitly endorsed; Proposed = implementation choice for r
 **Decision and context:** Nodedge owns graph composition, typed connections, persistence, execution orchestration and user interfaces. Every computational block and its executor, including basic arithmetic and constants, is supplied through the public plugin API. The host can start without computational plugins. A separately installable basic-block plugin supplies the first reference components. Loading requires explicit trust and project files never cause code installation or imports.
 
 **Consequences:** Remove the direct registration of inherited computational blocks and production reference executors. Treat the inherited block-specific source and code generator as legacy work to remove or extract. Users confirmed that no projects depend on the old format, so no migration is required. Keep applicable upstream and third-party notices when moving code. M2.1 validates headless and graphical execution through the same plugin contract before the dependent milestones continue.
+
+## ADR-0021 — Numerical solvers and dynamics are plugin contributions
+
+**Status** Accepted for M5.
+
+A trusted simulation registry supplies solver methods, dynamic block descriptors and reference project factories. The host owns the clock, validated scheduling, lifecycle, transport and recording. Store coupled state per run, outside the graph and Qt. Keep the existing DAG execution rules unchanged. Use thread and spawned-process adapters locally. The [remote execution review](../development/remote-execution.md) defers network deployment. The [oscillator](../development/simulation-studio.md) validates these contracts independently of Astro.
