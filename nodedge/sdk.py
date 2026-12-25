@@ -19,6 +19,7 @@ class Plugin:
         self.namespace = namespace
         self._blocks = {}
         self._widgets = {}
+        self._runtimes = {}
         self._types = TypeRegistry()
 
     def block(
@@ -116,12 +117,44 @@ class Plugin:
 
         return register
 
+    def runtime(
+        self,
+        name,
+        *,
+        title,
+        version,
+        backends=("thread",),
+        controls=(),
+        reproducible=False,
+    ):
+        """Expose a factory for a runtime that supplies its own time and signals."""
+        from .core.providers import Provider
+
+        def register(factory):
+            key = f"{self.namespace}.{name}"
+            if key in self._runtimes:
+                raise ValueError(f"Duplicate runtime {key}")
+            self._runtimes[key] = Provider(
+                key,
+                version,
+                title,
+                factory,
+                tuple(backends),
+                frozenset(controls),
+                reproducible,
+            )
+            return factory
+
+        return register
+
     def __call__(self):
         def activate(context):
-            if not self._blocks and not self._widgets:
+            if not self._blocks and not self._widgets and not self._runtimes:
                 raise ValueError(
-                    "Add a @plugin.block function or @plugin.widget factory"
+                    "Add a @plugin.block, @plugin.widget or @plugin.runtime"
                 )
+            for provider in self._runtimes.values():
+                context.components.simulation.runtime(provider)
             for descriptor, executor in self._blocks.values():
                 context.components.register(descriptor, executor)
             for name, (kinds, factory) in self._widgets.items():

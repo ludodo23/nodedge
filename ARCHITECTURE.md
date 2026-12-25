@@ -31,10 +31,10 @@ Existing Node creates graphics objects and registers them with Scene; Block mixe
 - Plugin discovery: importlib.metadata entry points nodedge.plugins, API version checks, isolated error reporting. Installed plugins are trusted code; never auto-install from project files.
 
 ## Execution
-Reactive dataflow uses dependency ordering and invalidation. Workflow uses explicit run plans and cancellation. Simulation delegates clock, state evolution and scheduling to its backend. UI refresh is decoupled from simulation time. In-process, subprocess and remote deployment are separate concerns. Remote is deferred until local contracts stabilize.
+Reactive dataflow uses dependency ordering and invalidation. Workflow uses explicit run plans and cancellation. The selected runtime owns simulation time, state evolution and scheduling. The backend determines where that runtime runs. Only the native runtime selects a host solver plugin. See [autonomous providers](docs/development/autonomous-runtimes.md). UI refresh is decoupled from simulation time. In-process, subprocess and remote deployment are separate concerns. Remote is deferred until local contracts stabilize.
 
 ## Native integration
-Astro: separate Python binding package using pybind11/scikit-build-core (proposed), Conan 2/CMake for C++; explicit ownership, units, exceptions and GIL handling. Nodedge plugin depends on bindings, not vice versa. Audit Astro build before implementation.
+Astro mode B delegates propagation, integration and the clock to Astro through nodedge-runtime-astro. Use a separate Python binding package using pybind11/scikit-build-core (proposed), Conan 2/CMake for C++; explicit ownership, units, exceptions and GIL handling. Nodedge plugin depends on bindings, not vice versa. Audit Astro build before implementation.
 SMP: import catalogue metadata and model assembly/configuration; external kernel owns scheduling, time and lifecycle. Map links/events/fields explicitly rather than treating all as dataflow. Use versioned IPC, bounded telemetry and capability checks. Validate against applicable ECSS specifications and reference kernel before compliance claims.
 
 ## Persistence and results

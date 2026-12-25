@@ -11,6 +11,7 @@ from .components import ComponentDescriptor
 from .graph import PortDirection
 from .persistence import project_from_dict
 from .validation import require_valid
+from .providers import Provider, ExternalConfig
 
 
 @dataclass(frozen=True)
@@ -36,6 +37,17 @@ class SimulationRegistry:
         self.solvers = {}
         self.blocks = {}
         self.examples = {}
+        self.providers = {}
+
+    def runtime(self, provider: Provider):
+        if not isinstance(provider, Provider) or provider.id.startswith("nodedge."):
+            raise ValueError("Invalid or reserved runtime provider")
+        self._insert(self.providers, provider.id, provider)
+
+    def provider(self, key):
+        if key not in self.providers:
+            raise ValueError(f"Unavailable runtime: {key}")
+        return self.providers[key]
 
     def _insert(self, table, key, value):
         if (
@@ -83,18 +95,21 @@ class SimulationRegistry:
         self._insert(self.examples, key, factory)
 
     def check(self, other):
-        for name in ("solvers", "blocks", "examples"):
+        for name in ("solvers", "blocks", "examples", "providers"):
             if getattr(self, name).keys() & getattr(other, name).keys():
                 raise ValueError(f"Duplicate simulation {name}")
 
     def merge(self, other):
         self.check(other)
-        for name in ("solvers", "blocks", "examples"):
+        for name in ("solvers", "blocks", "examples", "providers"):
             getattr(self, name).update(getattr(other, name))
 
     def select(self, config):
         """Pass only the trusted callbacks needed by this graph to the worker."""
         selected = SimulationRegistry()
+        if isinstance(config, ExternalConfig):
+            selected.runtime(self.provider(config.runtime))
+            return selected
         try:
             selected.solver(self.solvers[config.solver])
             for key in dict.fromkeys(

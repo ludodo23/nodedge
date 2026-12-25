@@ -168,4 +168,14 @@ Accepted = direction explicitly endorsed; Proposed = implementation choice for r
 
 **Status** Accepted for M5.
 
-A trusted simulation registry supplies solver methods, dynamic block descriptors and reference project factories. The host owns the clock, validated scheduling, lifecycle, transport and recording. Store coupled state per run, outside the graph and Qt. Keep the existing DAG execution rules unchanged. Use thread and spawned-process adapters locally. The [remote execution review](../development/remote-execution.md) defers network deployment. The [oscillator](../development/simulation-studio.md) validates these contracts independently of Astro.
+A trusted simulation registry supplies solver methods, dynamic block descriptors and reference project factories. For the native runtime the host owns the clock, validated scheduling, lifecycle, transport and recording. Store coupled state per run, outside the graph and Qt. Keep the existing DAG execution rules unchanged. Use thread and spawned-process adapters locally. The [remote execution review](../development/remote-execution.md) defers network deployment. The [oscillator](../development/simulation-studio.md) validates these contracts independently of Astro.
+
+## ADR-0022 — Astro mode B and runtime ownership
+
+**Status** Accepted for M5.1.
+
+The selected runtime owns the simulated clock, scheduling, physical state and integration. The execution backend selects placement. Native graph simulations continue to use an explicit solver contribution. Autonomous providers publish timestamps, telemetry and supported commands. Their Studio and CLI paths have no dependency on nodedge-solvers or nodedge-dynamics.
+
+For M3, use Astro mode B exclusively. The planned nodedge-runtime-astro adapter delegates propagation to the bound Astro engine. If a standalone propagator is unavailable, the integration remains pending. Substituting Nodedge time steps or a host solver would change the scientific contract. For M6 the SMP simulator retains its scheduler and time keeper. The host can request lifecycle transitions and observe results. No second clock or scheduler is introduced.
+
+M5.1 validates the boundary with an independent recorded timeline provider. Real Astro bindings, orbital metadata, precision tests and XSMP services remain separate milestones.
