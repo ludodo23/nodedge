@@ -1,0 +1,1 @@
+SMP 2025 catalogue importer, project editor and export tools. Run `nodedge-smp` or use the configuration editor in Simulation Studio with a compatible provider. See docs/development/smp.md in Nodedge.

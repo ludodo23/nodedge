@@ -1,0 +1,13 @@
+<c:Catalogue xmlns:c="http://www.ecss.nl/smp/2025/Smdl/Catalogue"
+ xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xlink="http://www.w3.org/1999/xlink"
+ Id="Telemetry" Name="Telemetry">
+ <Namespace Id="demo" Name="demo">
+  <Type xsi:type="c:Model" Name="Sensor" Id="Sensor" Uuid="cd83a937-4168-494a-a06b-87a41970cbc1">
+   <EntryPoint Name="Sample" Id="Sample"/>
+   <EntryPoint Name="Start" Id="Start"/>
+  </Type>
+  <Type xsi:type="c:Service" Name="Counter" Id="Counter" Uuid="728a777a-e031-4013-bb09-71a5197d2854">
+   <Field Name="Samples" Id="Samples" Unit="1"><Type xlink:href="#UInt32"/></Field>
+  </Type>
+ </Namespace>
+</c:Catalogue>

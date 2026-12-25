@@ -61,6 +61,7 @@ class Studio(QDialog):
         self.configuration.setPlaceholderText("Runtime configuration (.json)")
         form.addRow("Configuration", self.configuration)
         self.browse = self.button(form, "Browse configuration…", self.choose_config)
+        self.edit_config = self.button(form, "Edit configuration…", self.open_editor)
         self.examples = QComboBox()
         self.examples.addItem("Select a scenario…")
         for key in registry.examples:
@@ -166,6 +167,9 @@ class Studio(QDialog):
             self.form.setRowVisible(widget, not native)
         for widget in (self.value, self.parameters, self.apply):
             widget.setVisible(native)
+        self.form.setRowVisible(
+            self.edit_config, bool(self.provider and self.provider.editor)
+        )
         self.configuration.clear()
         self.signal.clear()
         if native and self.project:
@@ -176,6 +180,12 @@ class Studio(QDialog):
             else "Choose a JSON configuration. This runtime supplies its own timestamps and channels."
         )
         self.refresh()
+
+    def open_editor(self):
+        if self.provider and self.provider.editor:
+            path = self.provider.editor(self, self.configuration.text())
+            if path:
+                self.configuration.setText(path)
 
     def choose_config(self):
         path = QFileDialog.getOpenFileName(
