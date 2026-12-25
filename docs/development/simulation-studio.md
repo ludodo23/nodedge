@@ -1,5 +1,7 @@
 # Simulation Studio
 
+Select the runtime independently from its execution backend. This guide covers the native runtime. For an external engine without numerical plugins, follow the [autonomous provider guide](autonomous-runtimes.md).
+
 ## Try a damped oscillator
 
 Install Nodedge 0.9.0. In the model editor, open **View → Plugin Manager**. Install Dynamics and Solvers before checking both entries and saving the selection. The shortcuts require the fork's v0.9.0 tag. For a development checkout use **Install folder** on [nodedge-dynamics](../../plugins/nodedge-dynamics) and [nodedge-solvers](../../plugins/nodedge-solvers) instead. Restart Nodedge.

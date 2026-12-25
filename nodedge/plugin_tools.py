@@ -127,6 +127,8 @@ def cli(argv):
                         "parameters:",
                         descriptor.configure({}),
                     )
+                for provider in registry.simulation.providers.values():
+                    print(provider.id, "runtime", provider.version, provider.backends)
                 for name in registry.widgets:
                     print(name, "widget")
             finally:

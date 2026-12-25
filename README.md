@@ -15,7 +15,7 @@ An independent fork evolving Nodedge into a generic, extensible engineering envi
 
 Target execution modes: reactive dataflow, explicit workflow/batch execution, and time-driven or event-driven simulation. Interactive panels are clients of these runtimes.
 
-The initial scientific integration will target [Astro](https://github.com/ludodo23/astro); external C++ ECSS SMP kernels are a later milestone.
+Simulation Studio supports [autonomous runtime plugins](docs/development/autonomous-runtimes.md) without a native solver. The planned [Astro](https://github.com/ludodo23/astro) adapter will use mode B, with Astro owning propagation and time. ECSS SMP integration follows in M6.
 
 ## Create a plugin
 

@@ -23,7 +23,7 @@ def export_mdf(folder):
 
         iterator = rows()
         count = 0
-        last = -1
+        last = -np.inf
         while chunk := list(islice(iterator, 8192)):
             values = np.asarray(chunk, dtype=np.float64)
             if (
@@ -44,6 +44,11 @@ def export_mdf(folder):
                 log.extend(0, [(column, None) for column in values.T])
             count += len(values)
             last = values[-1, 0]
-        if count != manifest["steps_recorded"] + 1 or not count:
+        expected = (
+            manifest["samples_recorded"]
+            if "samples_recorded" in manifest
+            else manifest["steps_recorded"] + 1
+        )
+        if count != expected or not count:
             raise ValueError("Incomplete recording")
         return log.save(folder / f"simulation-{folder.name}.mf4", overwrite=True)

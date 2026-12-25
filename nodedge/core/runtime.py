@@ -1,7 +1,7 @@
 """One worker per run. A bounded live stream is independent of the disk record."""
 
 from collections import deque
-from dataclasses import asdict, replace
+from dataclasses import asdict
 from importlib.metadata import version, PackageNotFoundError
 import json
 import multiprocessing as mp
@@ -14,6 +14,7 @@ from uuid import uuid4
 from typing import Callable, Protocol, runtime_checkable
 
 from .simulation import Model, RunConfig
+from .providers import ExternalConfig, channels, checked_samples
 
 PROTOCOL = 1
 TERMINAL = {"completed", "stopped", "failed"}
@@ -34,7 +35,7 @@ class RuntimeAdapter(Protocol):
     error: str
     history: deque[tuple[float, dict[str, float]]]
 
-    def initialize(self, config: RunConfig) -> None: ...
+    def initialize(self, config: RunConfig | ExternalConfig) -> None: ...
     def command(self, action: str, *args) -> None: ...
     def poll(self) -> str: ...
     def reset(self) -> None: ...
@@ -48,12 +49,16 @@ def versions(registry):
             packages[name] = version(name)
         except PackageNotFoundError:
             packages[name] = "source"
-    return {
+    result = {
         "python": platform.python_version(),
         "packages": packages,
         "solvers": {k: v.version for k, v in registry.solvers.items()},
         "blocks": {k: v.descriptor.version for k, v in registry.blocks.items()},
     }
+
+    if registry.providers:
+        result["runtimes"] = {k: p.version for k, p in registry.providers.items()}
+    return result
 
 
 def write_manifest(folder, data):
@@ -67,10 +72,26 @@ def replay(registry, path, strict=True):
     data = json.loads(Path(path).read_text(encoding="utf-8"))
     if data["protocol"] != PROTOCOL or data["status"] != "completed":
         raise ValueError("Expected a complete v1 run")
-    config = RunConfig(**data["config"])
+    config = (ExternalConfig if "runtime" in data["config"] else RunConfig)(
+        **data["config"]
+    )
     selected = registry.select(config)
     if strict and versions(selected) != data["versions"]:
         raise ValueError("Runtime or plugin version mismatch")
+    if isinstance(config, ExternalConfig):
+        provider = selected.provider(config.runtime)
+        if not provider.reproducible:
+            raise ValueError("This runtime does not support replay")
+        engine = provider.create(config.configuration)
+        try:
+            if channels(engine) != data["units"]:
+                raise ValueError("Runtime channel mismatch")
+            if hasattr(engine, "control"):
+                engine.control("start")
+            yield from checked_samples(engine, data["units"], threading.Event())
+        finally:
+            engine.close()
+        return
     model = Model(selected, config)
     yield model.time, model.sample()
     changes = iter(data["changes"])
@@ -83,6 +104,81 @@ def replay(registry, path, strict=True):
         yield model.time, sample
     if event:
         raise ValueError("Invalid change schedule")
+
+
+def _autonomous(provider, config, folder, commands, cancel, emit, log):
+    """Pump provider-owned samples. Only the provider advances simulated time."""
+    engine = provider.create(config.configuration)
+    count = 0
+    last: tuple[float, dict[str, float]] | None = None
+    status = "ready"
+    try:
+        units = channels(engine)
+        log.update(units=units, status="incomplete")
+        write_manifest(folder, log)
+        emit("channels", units, True)
+        samples = checked_samples(engine, units, cancel)
+        with (folder / "samples.jsonl").open("x", encoding="utf-8") as stream:
+
+            def transition(state):
+                nonlocal status
+                status = state
+                log["events"].append([count, state])
+                emit("status", state, True)
+
+            transition("ready")
+            while not cancel.is_set():
+                try:
+                    protocol, action, args = commands.get(
+                        timeout=0 if status == "running" else 0.05
+                    )
+                except Empty:
+                    if status != "running":
+                        continue
+                    action = "advance"
+                else:
+                    if (
+                        protocol != PROTOCOL
+                        or args
+                        or action not in provider.capabilities
+                        or action not in COMMANDS[status]
+                    ):
+                        raise ValueError(f"Invalid runtime command {action}")
+                    if hasattr(engine, "control"):
+                        engine.control(action)
+                    if action == "pause":
+                        if last is not None:
+                            emit("sample", last, True)
+                        transition("paused")
+                        continue
+                    if action in ("start", "resume"):
+                        transition("running")
+                        continue
+                try:
+                    row = next(samples)
+                except StopIteration:
+                    if not count and not cancel.is_set():
+                        raise ValueError("Runtime completed without telemetry")
+                    break
+                last = row
+                count += 1
+                stream.write(json.dumps(row, allow_nan=False) + "\n")
+                if action == "step":
+                    emit("sample", row, True)
+                    transition("paused")
+                else:
+                    emit("preview", (row,))
+            if last is not None:
+                emit("sample", last, True)
+            status = "stopped" if cancel.is_set() else "completed"
+            if status == "stopped" and hasattr(engine, "control"):
+                engine.control("stop")
+    finally:
+        engine.close()
+    log.update(status=status, samples_recorded=count)
+    log["events"].append([count, status])
+    write_manifest(folder, log)
+    emit("status", status, True)
 
 
 def _worker(registry, config, folder, backend, commands, events, cancel, slots):
@@ -112,7 +208,19 @@ def _worker(registry, config, folder, backend, commands, events, cancel, slots):
 
     try:
         log["versions"] = versions(registry)
+        if isinstance(config, ExternalConfig):
+            _autonomous(
+                registry.provider(config.runtime),
+                config,
+                folder,
+                commands,
+                cancel,
+                emit,
+                log,
+            )
+            return
         model = Model(registry, config)
+        emit("channels", model.units, True)
         log.update(units=model.units, status="incomplete")
         write_manifest(folder, log)
         with (folder / "samples.jsonl").open("x", encoding="utf-8") as stream:
@@ -225,6 +333,7 @@ class Runtime:
         self.backend = backend
         self.status = "idle"
         self.worker = None
+        self.units: dict[str, str] = {}
         self.history: deque[tuple[float, dict[str, float]]] = deque(maxlen=512)
         self.error = ""
         self.pending = False
@@ -233,10 +342,17 @@ class Runtime:
         if self.status != "idle":
             raise ValueError("Reset before initializing")
         # Freeze the caller's JSON, including parameters and topology.
-        config = replace(
-            config, project=json.loads(json.dumps(config.project, allow_nan=False))
-        )
+        config = type(config)(**json.loads(json.dumps(asdict(config), allow_nan=False)))
         selected = self.registry.select(config)
+        if isinstance(config, ExternalConfig):
+            provider = selected.provider(config.runtime)
+            if self.backend not in provider.backends:
+                raise ValueError(
+                    f"{provider.id} does not support backend {self.backend}"
+                )
+            self.capabilities = provider.capabilities
+        else:
+            self.capabilities = Runtime.capabilities
         self.folder = self.root / uuid4().hex
         self.folder.mkdir(parents=True)
         queue: Callable
@@ -285,7 +401,11 @@ class Runtime:
             self.status = "stopping"
             self.pending = False
             return
-        if self.pending or action not in COMMANDS.get(self.status, set()):
+        if (
+            action not in self.capabilities
+            or self.pending
+            or action not in COMMANDS.get(self.status, set())
+        ):
             raise ValueError(f"Cannot {action} while {self.status}")
         if (action == "change" and len(args) != 3) or (action != "change" and args):
             raise ValueError("Invalid command arguments")
@@ -313,13 +433,16 @@ class Runtime:
             if protocol != PROTOCOL or kind not in {
                 "sample",
                 "preview",
+                "channels",
                 "error",
                 "status",
             }:
                 self.status, self.error = "failed", "Invalid worker protocol"
                 self.cancel.set()
                 break
-            if kind == "preview":
+            if kind == "channels":
+                self.units = payload
+            elif kind == "preview":
                 self.slots.release()
                 self.history.extend(payload)
             elif kind == "sample":
@@ -364,6 +487,7 @@ class Runtime:
     def reset(self):
         self.close()
         self.history.clear()
+        self.units.clear()
         self.status = "idle"
         self.pending = False
         self.error = ""

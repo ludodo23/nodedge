@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (
 from pyqtgraph import PlotWidget, mkPen
 
 from nodedge.core.persistence import load_project, project_to_dict, save_project
+from nodedge.core.providers import ExternalConfig
 from nodedge.core.runtime import Runtime, RunConfig, TERMINAL, COMMANDS
 from nodedge.dats.simulation import export_mdf
 
@@ -47,6 +48,19 @@ class Studio(QDialog):
         self.settings = QWidget()
         form = QFormLayout(self.settings)
         body.addWidget(self.settings)
+        self.form = form
+        self.provider = None
+        self.selector = QComboBox()
+        self.selector.setMinimumContentsLength(24)
+        if (registry.blocks and registry.solvers) or not registry.providers:
+            self.selector.addItem("Nodedge native", "nodedge.native")
+        for provider in registry.providers.values():
+            self.selector.addItem(provider.title, provider.id)
+        form.addRow("Runtime", self.selector)
+        self.configuration = QLineEdit()
+        self.configuration.setPlaceholderText("Runtime configuration (.json)")
+        form.addRow("Configuration", self.configuration)
+        self.browse = self.button(form, "Browse configuration…", self.choose_config)
         self.examples = QComboBox()
         self.examples.addItem("Select a scenario…")
         for key in registry.examples:
@@ -56,8 +70,8 @@ class Studio(QDialog):
         self.examples.setMinimumContentsLength(32)
         self.examples.currentIndexChanged.connect(self.example)
         form.addRow("Scenario", self.examples)
-        self.button(form, "Open project…", self.open_project)
-        self.button(form, "Save project as…", self.save_project)
+        self.open_button = self.button(form, "Open project…", self.open_project)
+        self.save_button = self.button(form, "Save project as…", self.save_project)
         self.backend = QComboBox()
         self.backend.addItems(["thread", "process"])
         form.addRow("Execution", self.backend)
@@ -122,11 +136,53 @@ class Studio(QDialog):
         self.values = {}
         if registry.examples:
             self.examples.setCurrentIndex(1)
-        if not registry.solvers or not registry.blocks:
+        self.selector.currentIndexChanged.connect(self.select_runtime)
+        self.select_runtime()
+        if not self.provider and (not registry.solvers or not registry.blocks):
             self.status.setText(
-                "Install and enable a dynamics plugin and a solver plugin in View → Plugin Manager. Restart Nodedge."
+                "Enable an autonomous runtime or a dynamics plugin and a solver plugin in View → Plugin Manager. Restart Nodedge."
             )
         self.refresh()
+
+    def select_runtime(self):
+        self.provider = self.registry.providers.get(self.selector.currentData())
+        native = self.provider is None
+        self.backend.clear()
+        self.backend.addItems(
+            ("thread", "process") if native else self.provider.backends
+        )
+        for widget in (
+            self.examples,
+            self.open_button,
+            self.save_button,
+            self.solver,
+            self.dt,
+            self.steps,
+            self.seed,
+            self.realtime,
+        ):
+            self.form.setRowVisible(widget, native)
+        for widget in (self.configuration, self.browse):
+            self.form.setRowVisible(widget, not native)
+        for widget in (self.value, self.parameters, self.apply):
+            widget.setVisible(native)
+        self.configuration.clear()
+        self.signal.clear()
+        if native and self.project:
+            self.signal.addItems(list(self.project.graph.nodes))
+        self.status.setText(
+            "Open a simulation project or select an example."
+            if native
+            else "Choose a JSON configuration. This runtime supplies its own timestamps and channels."
+        )
+        self.refresh()
+
+    def choose_config(self):
+        path = QFileDialog.getOpenFileName(
+            self, "Runtime configuration", "", "Configuration (*.json)"
+        )[0]
+        if path:
+            self.configuration.setText(path)
 
     def button(self, layout, text, action):
         item = QPushButton(text)
@@ -232,18 +288,25 @@ class Studio(QDialog):
             self.runtime = None
             self.curve.clear()
             self.latest.clear()
+            if self.provider:
+                self.signal.clear()
             self.previous = None
             self.clock.setText("0.000000 s")
             self.status.setText("Reset")
         elif not self.runtime:
-            config = RunConfig(
-                project_to_dict(self.project),
-                self.solver.currentText(),
-                self.dt.value(),
-                self.steps.value(),
-                self.seed.value(),
-                self.realtime.isChecked(),
-            )
+            if self.provider:
+                config = ExternalConfig.read(
+                    self.provider.id, self.configuration.text()
+                )
+            else:
+                config = RunConfig(
+                    project_to_dict(self.project),
+                    self.solver.currentText(),
+                    self.dt.value(),
+                    self.steps.value(),
+                    self.seed.value(),
+                    self.realtime.isChecked(),
+                )
             runner = Runtime(self.registry, self.root, self.backend.currentText())
             runner.initialize(config)
             self.runtime = runner
@@ -271,21 +334,41 @@ class Studio(QDialog):
             self.intent = None
         busy = bool(self.export or (runner and runner.pending))
         self.settings.setEnabled(not runner)
+        capabilities = (
+            self.provider.capabilities if self.provider else Runtime.capabilities
+        )
+        if runner and self.provider and runner.units and not self.signal.count():
+            self.signal.addItems(list(runner.units))
         for action, item in self.controls.items():
             available = action in COMMANDS.get(state, set())
             if not runner:
                 available = bool(
-                    self.project and self.solver.count() and action in ("start", "step")
+                    (
+                        self.configuration.text().strip()
+                        if self.provider
+                        else self.project and self.solver.count()
+                    )
+                    and action in ("start", "step")
                 )
             elif action == "reset":
                 available = state in TERMINAL
             elif action == "stop":
                 available = state in ("initializing", "ready", "paused", "running")
-            item.setEnabled(available and (not busy or action == "stop"))
+            item.setVisible(action in capabilities)
+            item.setEnabled(
+                action in capabilities and available and (not busy or action == "stop")
+            )
         editable = bool(self.values and state in ("idle", "paused") and not busy)
         for control in (self.parameters, self.value, self.apply):
             control.setEnabled(editable)
-        self.dats.setEnabled(not busy and state in ("completed", "stopped"))
+        self.dats.setEnabled(
+            bool(
+                runner
+                and runner.history
+                and not busy
+                and state in ("completed", "stopped")
+            )
+        )
         if runner:
             if getattr(self, "previous", None) != (runner, state):
                 self.status.setText(f"{state} · {runner.error or runner.folder}")
@@ -295,10 +378,10 @@ class Studio(QDialog):
                 stamp = f"{runner.history[-1][0]:.8f}".rstrip("0").rstrip(".")
                 self.clock.setText(f"{stamp} s")
                 self.latest.setText(
-                    f"{key}   {runner.history[-1][1][key]:.8g} {self.units[key]}"
+                    f"{key}   {runner.history[-1][1][key]:.8g} {runner.units[key]}"
                 )
                 self.plot.setLabel(
-                    "left", "Value", units=escape(self.units[key]) or None
+                    "left", "Value", units=escape(runner.units[key]) or None
                 )
                 self.curve.setData(
                     [t for t, _ in runner.history], [v[key] for _, v in runner.history]

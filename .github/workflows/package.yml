@@ -36,6 +36,10 @@ jobs:
           python -m pip check
           cd "$RUNNER_TEMP"
           python -I "$GITHUB_WORKSPACE/tools/check_wheel.py"
+          python -m pip install --no-deps "$GITHUB_WORKSPACE/examples/plugins/timeline"
+          python -m pip check
+          manifest=$(python -I -m nodedge.core simulate --runtime demo.timeline --backend process --configuration "$GITHUB_WORKSPACE/examples/plugins/timeline/timeline.json" --trust-plugin nodedge_runtime_timeline)
+          python -I -m nodedge.core replay "$manifest" --trust-plugin nodedge_runtime_timeline
           python -m pip install --no-deps "$GITHUB_WORKSPACE/plugins/nodedge-basic"
           python -m pip install --no-deps "$GITHUB_WORKSPACE/plugins/nodedge-numerics"
           python -m pip install --no-deps "$GITHUB_WORKSPACE/examples/plugins/scale"
