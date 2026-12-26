@@ -163,16 +163,10 @@ def documents(project):
     targets = set()
     for source, target in project["links"]:
         a = member(source, "Field|EventSource")
-        if a.kind == "EventSource":
-            b = member(target, "EventSink")
-            link_type = "l:EventLink"
-        else:
-            b = member(target, "Field")
-            link_type = "l:FieldLink"
-            if not a.output or not b.input or not a.type_ref or a.unit != b.unit:
-                raise ValueError(f"Incompatible field link {source} -> {target}")
-        if a.type_ref != b.type_ref or target in targets:
-            raise ValueError(f"Incompatible or repeated target {target}")
+        b = member(target, "Field|EventSink")
+        link_type = check_link(a, b)
+        if target in targets:
+            raise ValueError(f"Repeated target {target}")
         targets.add(target)
         owner, name = source.split(".")
         component = ET.SubElement(links, "Component", Path="/" + owner)
@@ -235,3 +229,38 @@ def documents(project):
     return {
         name: ET.tostring(root, encoding="unicode") for name, root in result.items()
     }
+
+
+def interval(text):
+    """Convert a positive frequency or duration to whole nanoseconds."""
+    from decimal import Decimal
+
+    match = re.fullmatch(r"([0-9]+(?:\.[0-9]+)?)\s*(hz|ns|ms|s)?", text.strip(), re.I)
+    if not match or not Decimal(match[1]):
+        raise ValueError("Use a positive value in Hz, s, ms or ns")
+    value = Decimal(match[1])
+    unit = (match[2] or "ns").lower()
+    result = (
+        Decimal(10**9) / value
+        if unit == "hz"
+        else value * {"s": 10**9, "ms": 10**6, "ns": 1}[unit]
+    )
+    if not 1 <= result <= MAX_NS:
+        raise ValueError("Interval outside nanosecond range")
+    return round(result)
+
+
+def check_link(a, b):
+    if a.type_ref != b.type_ref:
+        raise ValueError("Incompatible types")
+    if a.kind == "EventSource" and b.kind == "EventSink":
+        return "l:EventLink"
+    if (
+        a.kind == b.kind == "Field"
+        and a.output
+        and b.input
+        and a.type_ref
+        and a.unit == b.unit
+    ):
+        return "l:FieldLink"
+    raise ValueError("Incompatible port directions, kinds or units")

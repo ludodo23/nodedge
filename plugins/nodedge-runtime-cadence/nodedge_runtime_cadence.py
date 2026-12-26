@@ -79,8 +79,20 @@ def edit(parent, path):
     return dialog.saved
 
 
+def live(parent, config):
+    from cadence_live import Session
+
+    dialog = Session(Cadence(config), parent)
+    dialog.exec()
+
+
 @plugin.runtime(
-    "cadence", title="Cadence SMP", version="0.1.0", backends=("thread",), editor=edit
+    "cadence",
+    title="Cadence SMP",
+    version="0.2.0",
+    backends=("thread",),
+    editor=edit,
+    live=live,
 )
 class Cadence:
     def __init__(self, config):

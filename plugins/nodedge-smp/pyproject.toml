@@ -4,16 +4,16 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "nodedge-smp"
-version = "0.1.0"
+version = "0.2.0"
 description = "smp integration for Nodedge"
 readme = "README.md"
 license = "CECILL-C"
 license-files = ["LICENSE.en", "LICENSE.fr", "LICENSE-MIT.txt", "NOTICE.md"]
 requires-python = ">=3.10"
-dependencies = ["nodedge>=0.11.0"]
+dependencies = ["nodedge>=0.12.0"]
 
 [project.scripts]
 nodedge-smp = "smp_editor:main"
 
 [tool.setuptools]
-py-modules = ["nodedge_smp", "smp_editor"]
+py-modules = ["nodedge_smp", "smp_editor","smp_canvas"]

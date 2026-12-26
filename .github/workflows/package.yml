@@ -37,7 +37,7 @@ jobs:
           cd "$RUNNER_TEMP"
           python -I "$GITHUB_WORKSPACE/tools/check_wheel.py"
           python -m pip install --no-deps "$GITHUB_WORKSPACE/plugins/nodedge-smp" "$GITHUB_WORKSPACE/plugins/nodedge-runtime-cadence"
-          python -I -c "import smp_editor, nodedge_runtime_cadence as c; assert c.plugin().id == 'smp.plugin'"
+          python -I -c "import smp_editor, cadence_live, nodedge_runtime_cadence as c; assert c.plugin().id == 'smp.plugin'"
           python -m pip install --no-deps "$GITHUB_WORKSPACE/examples/plugins/timeline"
           python -m pip check
           manifest=$(python -I -m nodedge.core simulate --runtime demo.timeline --backend process --configuration "$GITHUB_WORKSPACE/examples/plugins/timeline/timeline.json" --trust-plugin nodedge_runtime_timeline)

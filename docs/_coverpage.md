@@ -3,7 +3,7 @@
 <!-- ![logo](media/nodedge_logo.png) -->
 <img src="media/nodedge_logo.png" alt="logo" width="100"/>
 
-# Nodedge <small>0.11.0</small>
+# Nodedge <small>0.12.0</small>
 
 > Python integrated environment for next-generation engineering.
 

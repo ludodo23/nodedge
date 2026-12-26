@@ -14,6 +14,7 @@ No dates are committed. Each milestone closes only after its exit criteria are m
 | [M5 Simulation Runtime](docs/development/simulation-studio.md) | Simulation Studio, solver and dynamics plugins, lifecycle, telemetry and Dats | Reproduce an oscillator in a thread and a subprocess, verify cancellation and manifests, review remote risks |
 | [M5.1 Pluggable Runtime Architecture](docs/development/autonomous-runtimes.md) | Runtime selection independent of backend | Run an autonomous plugin alone in Studio and CLI with its own timestamps, controls and configuration |
 | M6 ECSS SMP Integration | Catalogue, assembly, schedule and Cadence 0.7 adapter (0.11.0) | Reference kernel scenario configured, executed and inspected; compliance scope documented |
+| M6.1 Interactive SMP | Graphical assembly, Cadence 0.8 live session (0.12.0) | Inspect and edit inputs and cycle times while paused, step and resume without recreating the kernel |
 | M7 Production Readiness | Packaging, quality, docs | Release artifacts, regression tests and documented supported platforms |
 
 Dependencies: M0 → M1 → M2 → M2.1; M4 builds on M2.1; M4.1 extends M4; M5 builds on M4.1 using an oscillator independent of M3; M5.1 builds on M5 and provides the runtime boundary for M3 and M6; M7 follows validated integrations. See GitHub issues for work items.
