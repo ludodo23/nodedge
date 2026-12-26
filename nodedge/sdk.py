@@ -127,6 +127,7 @@ class Plugin:
         controls=(),
         reproducible=False,
         editor=None,
+        live=None,
     ):
         """Expose a factory for a runtime that supplies its own time and signals."""
         from .core.providers import Provider
@@ -144,6 +145,7 @@ class Plugin:
                 frozenset(controls),
                 reproducible,
                 editor,
+                live,
             )
             return factory
 

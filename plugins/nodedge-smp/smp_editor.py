@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (
     QHeaderView,
     QLabel,
     QLineEdit,
+    QListWidget,
     QMessageBox,
     QPlainTextEdit,
     QPushButton,
@@ -19,7 +20,8 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
-from nodedge_smp import catalogue, documents
+from smp_canvas import Canvas
+from nodedge_smp import catalogue, documents, interval
 from nodedge.core.providers import ExternalConfig
 
 
@@ -57,7 +59,12 @@ class Editor(QDialog):
         for key, headers in {
             "instances": ["Instance", "Model or service", "factory / existing"],
             "links": ["Output or source (A.Out)", "Input or sink (B.In)"],
-            "schedule": ["Entry (A.Tick)", "Start (ns)", "Cycle (ns)", "Repeats"],
+            "schedule": [
+                "Entry (A.Tick)",
+                "Start (ns)",
+                "Cycle (Hz, ms, ns)",
+                "Repeats",
+            ],
             "fields": ["Recorded path (/A/Out)", "Unit"],
         }.items():
             page = QWidget()
@@ -77,6 +84,24 @@ class Editor(QDialog):
                 bar.addWidget(button)
             box.addLayout(bar)
             tabs.addTab(page, key.title())
+
+        self.types = {}
+        graph = QWidget()
+        panel = QVBoxLayout(graph)
+        self.hint = QLabel(
+            "Drag a type onto the canvas. Click an output, then an input."
+        )
+        panel.addWidget(self.hint)
+        row = QHBoxLayout()
+        self.palette = QListWidget()
+        self.palette.setDragEnabled(True)
+        self.palette.setMaximumWidth(170)
+        self.canvas = Canvas(self)
+        row.addWidget(self.palette)
+        row.addWidget(self.canvas)
+        panel.addLayout(row)
+        tabs.addTab(graph, "Assembly")
+        tabs.currentChanged.connect(lambda _: self.canvas.render_graph())
 
     def attempt(self, action):
         try:
@@ -101,6 +126,10 @@ class Editor(QDialog):
                 lines.append(f"    {direction}{m.kind} {name}  {m.type_ref} {m.unit}")
         self.summary.setPlainText("\n".join(warnings + lines))
         self.xml = xml
+        self.types = types
+        self.palette.clear()
+        self.palette.addItems(list(types))
+        self.canvas.render_graph()
 
     def open_file(self):
         path = QFileDialog.getOpenFileName(self, "Open project", "", "JSON (*.json)")[0]
@@ -120,6 +149,9 @@ class Editor(QDialog):
                 for j, value in enumerate(row):
                     table.setItem(i, j, QTableWidgetItem(str(value)))
 
+        self.canvas.positions.clear()
+        self.canvas.render_graph()
+
     def project(self):
         data = dict(
             catalogue=self.xml,
@@ -133,7 +165,11 @@ class Editor(QDialog):
                     for j in range(table.columnCount())
                 ]
                 if key == "schedule":
-                    row[1:] = map(int, row[1:])
+                    row[1:] = [
+                        int(row[1]),
+                        interval(row[2]) if row[2] != "0" else 0,
+                        int(row[3]),
+                    ]
                 rows.append(row)
             data[key] = rows
         fields = dict(data["fields"])

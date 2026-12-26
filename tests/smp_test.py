@@ -176,3 +176,75 @@ def test_real_kernel(smp, project, tmp_path):
     assert list(engine.samples(threading.Event())) == [
         (ns / 1e9, {CHANNEL: value}) for ns, value in dict(direct).items()
     ]
+
+
+def test_interactive_assembly(smp, project, qtbot):
+    from smp_editor import Editor
+    from nodedge_smp import interval
+
+    assert interval("100 Hz") == interval("10 ms") == 10000000
+    for bad in ("0 Hz", "-3 ms", "abc", "1.2 kHz"):
+        with pytest.raises(ValueError):
+            interval(bad)
+    editor = Editor()
+    qtbot.addWidget(editor)
+    editor.describe(
+        project["catalogue"].replace(
+            '<EntryPoint Name="Start"',
+            '''<Field Name="Out" Output="true"><Type xlink:href="#Int32"/></Field>
+    <Field Name="In" Input="true"><Type xlink:href="#Int32"/></Field>
+    <EntryPoint Name="Start"''',
+        )
+    )
+    canvas = editor.canvas
+    for i, name in enumerate(("A", "B")):
+        canvas.add_instance(name, "Sensor", i * 300, 0)
+    canvas.connect_ports("A.Out", "B.In")
+    assert list(canvas.rows("links")) == [["A.Out", "B.In"]]
+    with pytest.raises(ValueError):
+        canvas.connect_ports("A.Out", "B.In")
+    editor.load(DEMO / "telemetry.json")
+    editor.tables["schedule"].item(0, 2).setText("400 Hz")
+    assert editor.project()["schedule"][0][2] == 2500000
+
+
+@pytest.mark.skipif(
+    not os.getenv("NODEDGE_TEST_INTERACTIVE"), reason="requires Cadence 0.8 telemetry"
+)
+def test_live_session(smp, qtbot):
+    from cadence_live import Session
+
+    project = json.loads((DEMO / "interactive.json").read_text())
+    dialog = Session(smp.Cadence(project))
+    qtbot.addWidget(dialog)
+    dialog.show()
+
+    def ready():
+        qtbot.waitUntil(lambda: not dialog.pending, timeout=4000)
+
+    ready()
+    assert dialog.fields.currentText() == "/Sensor/Gain"
+    dialog.value.setText("2")
+    dialog.write.click()
+    ready()
+    dialog.period.setText("500 Hz")
+    dialog.change.click()
+    ready()
+    dialog.play.click()
+    dialog.pause.click()
+    ready()
+    assert dialog.state["time_ns"] == 1000000
+    assert dialog.state["next_ns"] == 3000000
+    dialog.duration.setText("2 ms")
+    dialog.until.click()
+    qtbot.waitUntil(lambda: not dialog.running)
+    assert dialog.state["time_ns"] == 3000000
+    dialog.play.click()
+    qtbot.waitUntil(lambda: dialog.state["held"])
+    assert dialog.history[-1] == (5000000, {CHANNEL: 3, "/Sensor/Reading": 6})
+    dialog.stop.click()
+    qtbot.waitUntil(dialog.reset.isEnabled)
+    dialog.reset.click()
+    ready()
+    assert dialog.state["time_ns"] == 0
+    dialog.reject()

@@ -62,6 +62,7 @@ class Studio(QDialog):
         form.addRow("Configuration", self.configuration)
         self.browse = self.button(form, "Browse configuration…", self.choose_config)
         self.edit_config = self.button(form, "Edit configuration…", self.open_editor)
+        self.live = self.button(form, "Interactive session…", self.open_live)
         self.examples = QComboBox()
         self.examples.addItem("Select a scenario…")
         for key in registry.examples:
@@ -170,6 +171,7 @@ class Studio(QDialog):
         self.form.setRowVisible(
             self.edit_config, bool(self.provider and self.provider.editor)
         )
+        self.form.setRowVisible(self.live, bool(self.provider and self.provider.live))
         self.configuration.clear()
         self.signal.clear()
         if native and self.project:
@@ -180,6 +182,11 @@ class Studio(QDialog):
             else "Choose a JSON configuration. This runtime supplies its own timestamps and channels."
         )
         self.refresh()
+
+    def open_live(self):
+        if self.provider and self.provider.live:
+            config = ExternalConfig.read(self.provider.id, self.configuration.text())
+            self.provider.live(self, config.configuration)
 
     def open_editor(self):
         if self.provider and self.provider.editor:
