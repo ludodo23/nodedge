@@ -7,7 +7,7 @@ Build [Cadence 0.7.0](https://github.com/ludodo23/cadence/tree/91504a44541be9830
 From the Nodedge checkout in an environment with its dependencies installed, adjust both absolute paths below.
 
 ```sh
-python -m pip install . ./plugins/nodedge-smp ./plugins/nodedge-runtime-cadence
+python -m pip install . ./plugins/nodedge-smp ./plugins/nodedge-runtime-smp ./plugins/nodedge-runtime-cadence
 export NODEDGE_CADENCE=/opt/cadence/bin/cadence
 export NODEDGE_CADENCE_MODULES='{"telemetry":"/opt/cadence/lib/libtelemetry.so"}'
 python -m nodedge --trust-plugin nodedge_runtime_cadence
@@ -43,14 +43,30 @@ The profile targets [ECSS-E-ST-40-07C Rev.1 Level 1](https://ecss.nl/standard/ec
 
 ## Interactive session (M6.1)
 
-Build the [Cadence 0.8 launcher and matching telemetry module](https://github.com/ludodo23/cadence/pull/2). Install both Nodedge packages at 0.2.0 using the commands above. Keep the same environment variables. The normal Studio Start action still runs the file-based scenario described above.
+Build [Cadence 0.8 and the example modules](https://github.com/ludodo23/cadence/pull/2) with the Clé examples enabled. Install the three Python packages above. Build the Nodedge host with a C++20 toolchain matching the kernel ABI. CMake needs the cadence and nlohmann_json config packages. For Conan 2, once cadence/0.8.0 and ecss-smp/2025.3.0 are in the local cache, run these commands from the Nodedge checkout.
+
+```sh
+conan install --requires=cadence/0.8.0 --requires=nlohmann_json/3.12.0 -s compiler.cppstd=20 -g CMakeDeps -g CMakeToolchain -of build/smp --build=missing
+cmake -S plugins/nodedge-runtime-smp -B build/smp -DCMAKE_TOOLCHAIN_FILE="$PWD/build/smp/conan_toolchain.cmake" -DCMAKE_BUILD_TYPE=Release
+cmake --build build/smp --config Release
+. build/smp/conanrun.sh
+export NODEDGE_SMP_CADENCE_HOST="$PWD/build/smp/nodedge-smp-cadence"
+export NODEDGE_CADENCE_MODULES='{"telemetry":"/opt/cadence/lib/libtelemetry.so","telemetry_manual":"/opt/cadence/lib/libtelemetry_manual.so"}'
+python -m nodedge --trust-plugin nodedge_runtime_cadence
+```
+
+Adapt paths for the installed modules and loader. The manual module leaves scheduling to the host. The ordinary telemetry module schedules itself. The live session does not use NODEDGE_CADENCE, which remains the batch launcher path.
 
 1. Select **Cadence SMP** in Simulation Studio, browse to `examples/smp/interactive.json` and choose **Interactive session**. The kernel waits after connecting. Select `/Sensor/Reading` from the signal list.
 2. Enter 2 for `/Sensor/Gain` and click **Write input**. Select the Sample job and set its cycle to `500 Hz`. The first outstanding deadline stays at 1 ms. The subsequent deadlines become 3 and 5 ms.
-3. **Step** once. **Advance by** `2 ms` then **Play / Resume**. Expect readings 2, 4 and 6. **Pause** stops requesting events after any outstanding dispatch. The demo ends very quickly, so use Step to inspect each change. **Stop** ends the child, with forced termination after 1.5 s if necessary. **Reset** starts a fresh process after Stop.
+3. **Step instant** once. **Advance by** `2 ms` then **Play / Resume**. Expect readings 2, 4 and 6. **Pause** stops requesting events after any outstanding dispatch. The demo ends very quickly, so use Step to inspect each change. **Stop** ends the child, with forced termination after 1.5 s if necessary. **Reset** starts a fresh process after Stop.
 4. To reproduce the native regression tests set both `NODEDGE_TEST_INTERACTIVE=1` and `NODEDGE_TEST_CADENCE=1` before running pytest on tests/smp_test.py. The regular CI suite can run without native modules.
 
-The local CADENCE/1 session uses a single outstanding request. Each step crosses SMP executing and standby transitions. Play requests another event 40 ms after a response for display pacing, independent of simulation time. Advance by drains events due through the target time and leaves time at the last dispatch. No synthetic ticks are inserted. Use simulation-time scenarios without Zulu events. The live plot keeps 4096 instants and replaces repeated timestamps. Use batch mode for recorded run manifests. Only published Float64 inputs and active recurring simulation events are editable. Inspection exposes scalar values as doubles. Runtime changes are session-local.
+Nodedge owns the local NODEDGE-SMP/1 protocol and child process. The Cadence adapter provides createSimulatorL2(). The common host loads assemblies and links through ISimulatorL2, connects, resolves entry points and registers project schedule rows through IScheduler. It retains only the returned event identifiers. It never loads the same schedule twice. Only those recurring project events can be retimed. Private model events still execute.
+
+**Step instant** schedules a one-shot IEntryPoint at the next simulation deadline and calls Run. That callback requests Hold(false), allowing simultaneous events to finish. An earlier immediate hold stops playback. A model requesting a deferred hold at the same instant is indistinguishable from the host hold. Play requests another instant 40 ms after each response for display pacing. Pause stops requests after the current instant. Advance by drains deadlines through the target without inserting synthetic time steps. Use simulation-time scenarios without Zulu events or unbounded zero-time loops.
+
+The live plot keeps 4096 instants. Use batch mode for recorded run manifests. Only published Float64 inputs are writable. Changes are session-local. Stop ends the child, with forced termination after 1.5 s if needed. Other kernels require a compatible factory, loading profile and separate validation.
 
 ### Graphical configuration
 

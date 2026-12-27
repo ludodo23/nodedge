@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nodedge-runtime-smp"
+version = "0.1.0"
+description = "runtime-smp integration for Nodedge"
+readme = "README.md"
+license = "CECILL-C"
+license-files = ["LICENSE.en", "LICENSE.fr", "LICENSE-MIT.txt", "NOTICE.md"]
+requires-python = ">=3.10"
+dependencies = ["nodedge>=0.12.0", "nodedge-smp>=0.2.0"]
+
+
+[tool.setuptools]
+py-modules = ["nodedge_runtime_smp"]
+
+[tool.setuptools.data-files]
+"share/nodedge/nodedge-runtime-smp" = ["CMakeLists.txt", "host.cpp", "main.cpp"]

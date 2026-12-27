@@ -1,4 +1,4 @@
-"""One outstanding CADENCE/1 request at a time, driven by Qt signals."""
+"""One outstanding NODEDGE-SMP/1 request at a time, driven by Qt signals."""
 
 from collections import deque
 import json
@@ -19,13 +19,30 @@ from pyqtgraph import PlotWidget
 from nodedge_smp import interval, MAX_NS
 
 
+class LiveProject:
+    """Host-managed scheduling keeps SMP event identifiers available for edits."""
+
+    def __init__(self, config, command, modules):
+        from nodedge_smp import documents
+
+        self.xml = documents(config)
+        self.xml.pop("events.smpsed", None)
+        self.units = config["fields"].copy()
+        self.modules = modules
+        self.command = command
+        self.schedule = config["schedule"]
+
+
 class Session(QDialog):
     def __init__(self, engine, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("Cadence • Interactive simulation")
+        self.setWindowTitle("SMP • Interactive simulation")
         self.resize(820, 640)
         self.engine = engine
-        self.work = TemporaryDirectory(prefix="cadence-")
+        self.work = TemporaryDirectory(prefix="smp-")
+        (Path(self.work.name) / "schedule.json").write_text(
+            json.dumps(engine.schedule), encoding="utf8"
+        )
         for name, text in engine.xml.items():
             (Path(self.work.name) / name).write_text(text, encoding="utf8")
         self.process = QProcess(self)
@@ -60,7 +77,7 @@ class Session(QDialog):
 
         self.play = button("Play / Resume", self.run)
         self.pause = button("Pause", self.hold)
-        self.step = button("Step", lambda: self.send("step"))
+        self.step = button("Step instant", lambda: self.send("step"))
         self.stop = button("Stop", self.shutdown)
         self.reset = button("Reset", self.start)
         row(self.play, self.pause, self.step, self.stop, self.reset)
@@ -103,7 +120,7 @@ class Session(QDialog):
         self.status.setText("Connecting…")
         self.process.start(
             self.engine.command,
-            ["--interactive", *self.engine.modules, *self.engine.xml],
+            [*self.engine.modules, *self.engine.xml],
         )
         self.controls()
 
@@ -181,7 +198,7 @@ class Session(QDialog):
     def receive(self):
         while self.process.canReadLine():
             line = bytes(self.process.readLine())
-            if not line.startswith(b"CADENCE/1 ") or self.stopping:
+            if not line.startswith(b"NODEDGE-SMP/1 ") or self.stopping:
                 continue
             self.pending = False
             try:
@@ -192,7 +209,7 @@ class Session(QDialog):
                     continue
                 self.update_state(reply)
             except (KeyError, ValueError, TypeError) as exc:
-                self.error = f"Invalid or missing Cadence telemetry: {exc}"
+                self.error = f"Invalid or missing SMP telemetry: {exc}"
                 self.process.kill()
                 return
 
@@ -251,7 +268,7 @@ class Session(QDialog):
         self.status.setText(
             "Stopped"
             if self.stopping
-            else self.error or "Session ended. Check Cadence 0.8."
+            else self.error or "Session ended. Check the SMP host."
         )
         self.controls()
 

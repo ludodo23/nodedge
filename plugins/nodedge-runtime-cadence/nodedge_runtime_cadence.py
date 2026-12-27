@@ -79,10 +79,23 @@ def edit(parent, path):
     return dialog.saved
 
 
-def live(parent, config):
-    from cadence_live import Session
+def modules_for(config):
+    modules = json.loads(os.environ["NODEDGE_CADENCE_MODULES"])
+    return [trusted(modules[key]) for key in config["modules"]]
 
-    dialog = Session(Cadence(config), parent)
+
+def live_project(config):
+    from nodedge_runtime_smp import LiveProject
+
+    return LiveProject(
+        config, trusted(os.environ["NODEDGE_SMP_CADENCE_HOST"]), modules_for(config)
+    )
+
+
+def live(parent, config):
+    from nodedge_runtime_smp import Session
+
+    dialog = Session(live_project(config), parent)
     dialog.exec()
 
 
@@ -99,8 +112,7 @@ class Cadence:
         self.xml = documents(config)
         self.units = config["fields"].copy()
         self.command = trusted(os.environ["NODEDGE_CADENCE"])
-        modules = json.loads(os.environ["NODEDGE_CADENCE_MODULES"])
-        self.modules = [trusted(modules[key]) for key in config["modules"]]
+        self.modules = modules_for(config)
         self.process = None
 
     def samples(self, cancel):

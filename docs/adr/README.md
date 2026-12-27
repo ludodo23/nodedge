@@ -192,4 +192,4 @@ Cadence is the first reference implementation. The nodedge-runtime-cadence plugi
 
 **Status** Accepted for M6.1.
 
-The optional live callback owns a modal session with a persistent kernel. Cadence 0.8 runs one event per request through a local child process. The kernel retains the clock, event queue and published fields. Studio stops requesting steps on pause and on a model hold. The batch adapter retains the 0.7 recording contract. See [interactive semantics](../development/smp.md#interactive-session-m61).
+The nodedge-runtime-smp package owns the live Qt client, native host and private IPC protocol. A kernel adapter constructs ISimulatorL2 and selects trusted modules. The common host uses only public SMP interfaces. It advances one simulation instant with Run and a scheduled Hold(false) callback. It retains identifiers for its own periodic events. Kernel-private events cannot be enumerated through IScheduler. The batch adapter retains the 0.7 recording contract. See [interactive semantics](../development/smp.md#interactive-session-m61).
