@@ -18,7 +18,7 @@ CHANNEL = "/Counter/Samples"
 
 @pytest.fixture
 def smp(monkeypatch):
-    for name in ("smp", "runtime-cadence"):
+    for name in ("smp", "runtime-smp", "runtime-cadence"):
         monkeypatch.syspath_prepend(str(ROOT / "plugins" / ("nodedge-" + name)))
     import nodedge_runtime_cadence as adapter
 
@@ -176,3 +176,124 @@ def test_real_kernel(smp, project, tmp_path):
     assert list(engine.samples(threading.Event())) == [
         (ns / 1e9, {CHANNEL: value}) for ns, value in dict(direct).items()
     ]
+
+
+def test_interactive_assembly(smp, project, qtbot):
+    from smp_editor import Editor
+    from nodedge_smp import interval
+
+    assert interval("100 Hz") == interval("10 ms") == 10000000
+    for bad in ("0 Hz", "-3 ms", "abc", "1.2 kHz"):
+        with pytest.raises(ValueError):
+            interval(bad)
+    editor = Editor()
+    qtbot.addWidget(editor)
+    editor.describe(
+        project["catalogue"].replace(
+            '<EntryPoint Name="Start"',
+            '''<Field Name="Out" Output="true"><Type xlink:href="#Int32"/></Field>
+    <Field Name="In" Input="true"><Type xlink:href="#Int32"/></Field>
+    <EntryPoint Name="Start"''',
+        )
+    )
+    canvas = editor.canvas
+    for i, name in enumerate(("A", "B")):
+        canvas.add_instance(name, "Sensor", i * 300, 0)
+    canvas.connect_ports("A.Out", "B.In")
+    assert list(canvas.rows("links")) == [["A.Out", "B.In"]]
+    with pytest.raises(ValueError):
+        canvas.connect_ports("A.Out", "B.In")
+    editor.load(DEMO / "telemetry.json")
+    editor.tables["schedule"].item(0, 2).setText("400 Hz")
+    assert editor.project()["schedule"][0][2] == 2500000
+
+
+@pytest.mark.skipif(
+    not os.getenv("NODEDGE_TEST_INTERACTIVE"), reason="requires Cadence 0.8 telemetry"
+)
+def test_live_session(smp, qtbot):
+    from nodedge_runtime_smp import Session
+
+    project = json.loads((DEMO / "interactive.json").read_text())
+    dialog = Session(smp.live_project(project))
+    qtbot.addWidget(dialog)
+    dialog.show()
+
+    def ready():
+        qtbot.waitUntil(lambda: not dialog.pending, timeout=4000)
+
+    ready()
+    assert dialog.fields.currentText() == "/Sensor/Gain"
+    dialog.value.setText("2")
+    dialog.write.click()
+    ready()
+    dialog.period.setText("500 Hz")
+    dialog.change.click()
+    ready()
+    dialog.play.click()
+    dialog.pause.click()
+    ready()
+    assert dialog.state["time_ns"] == 1000000
+    assert dialog.state["next_ns"] == 3000000
+    dialog.duration.setText("2 ms")
+    dialog.until.click()
+    qtbot.waitUntil(lambda: not dialog.running)
+    assert dialog.state["time_ns"] == 3000000
+    dialog.play.click()
+    qtbot.waitUntil(lambda: dialog.state["held"])
+    assert dialog.history[-1] == (5000000, {CHANNEL: 3, "/Sensor/Reading": 6})
+    dialog.stop.click()
+    qtbot.waitUntil(dialog.reset.isEnabled)
+    dialog.reset.click()
+    ready()
+    assert dialog.state["time_ns"] == 0
+    dialog.reject()
+
+
+def test_live_project_uses_host_schedule(smp, project, monkeypatch):
+    monkeypatch.delenv("NODEDGE_CADENCE", raising=False)
+    monkeypatch.setenv("NODEDGE_SMP_CADENCE_HOST", sys.executable)
+    monkeypatch.setenv(
+        "NODEDGE_CADENCE_MODULES", json.dumps({"telemetry": sys.executable})
+    )
+    live = smp.live_project(project)
+    assert live.schedule == project["schedule"]
+    assert "events.smpsed" not in live.xml
+    assert "events.smpsed" in smp.documents(project)
+
+
+@pytest.mark.skipif(
+    not os.getenv("NODEDGE_TEST_INTERACTIVE"), reason="requires native SMP host"
+)
+@pytest.mark.parametrize("manual", [True, False])
+def test_smp_boundary(smp, project, tmp_path, manual):
+    project["schedule"] = []
+    if manual:
+        project["modules"] = ["telemetry_manual"]
+        project["schedule"] = [["Sensor.Sample", 1000000, 0, 0]] * 2
+    live = smp.live_project(project)
+    (tmp_path / "schedule.json").write_text(json.dumps(live.schedule))
+    requests = [
+        {"op": "period", "id": 1, "period_ns": 50},
+        {"op": "write", "path": CHANNEL, "value": 10},
+        {"op": "step"},
+        {"op": "stop"},
+    ]
+    run = subprocess.run(
+        [live.command, *live.modules],
+        cwd=tmp_path,
+        text=True,
+        capture_output=True,
+        check=True,
+        timeout=10,
+        input="".join(json.dumps(r) + "\n" for r in requests),
+    )
+    initial, period, write, step = [
+        json.loads(line.split(" ", 1)[1])
+        for line in run.stdout.splitlines()
+        if line.startswith("NODEDGE-SMP/1 ")
+    ]
+    assert initial["jobs"] == []
+    assert "error" in period and "error" in write
+    assert step["time_ns"] == 1000000
+    assert step["fields"][CHANNEL]["value"] == (2 if manual else 1)

@@ -187,3 +187,9 @@ M5.1 validates the boundary with an independent recorded timeline provider. Real
 Use a separate nodedge-smp distribution for catalogue descriptors, validation, document generation and the optional Qt editor. A runtime can supply a lazy configuration editor to Studio. The host passes a parent and a project path and receives a saved path or cancellation. Headless loading stays independent of Qt.
 
 Cadence is the first reference implementation. The nodedge-runtime-cadence plugin starts its Level 2 launcher in a separate process. Cadence owns scheduling, time, component lifecycle and execution. Native libraries remain an operator trust decision outside project files. Each future adapter must demonstrate its own document coverage, loading rules, control semantics and telemetry against a pinned kernel. See the [profile and reference test](../development/smp.md).
+
+## ADR-0024 — Interactive sessions use explicit provider capabilities
+
+**Status** Accepted for M6.1.
+
+The nodedge-runtime-smp package owns the live Qt client, native host and private IPC protocol. A kernel adapter constructs ISimulatorL2 and selects trusted modules. The common host uses only public SMP interfaces. It advances one simulation instant with Run and a scheduled Hold(false) callback. It retains identifiers for its own periodic events. Kernel-private events cannot be enumerated through IScheduler. The batch adapter retains the 0.7 recording contract. See [interactive semantics](../development/smp.md#interactive-session-m61).

@@ -24,8 +24,11 @@ class Provider:
     controls: frozenset[str] = frozenset()
     reproducible: bool = False
     editor: Callable | None = None
+    live: Callable | None = None
 
     def __post_init__(self):
+        if self.live is not None and not callable(self.live):
+            raise ValueError("Invalid live session factory")
         if self.editor is not None and not callable(self.editor):
             raise ValueError("Invalid runtime editor")
         if not all(

@@ -1,1 +1,3 @@
-Autonomous Cadence 0.7 launcher provider for Simulation Studio. Requires the trusted local launcher and modules described in docs/development/smp.md in Nodedge.
+# Cadence adapter
+
+The batch provider invokes the standard Cadence launcher. The live provider supplies the kernel factory and selects trusted module paths for the Nodedge SMP host. See docs/development/smp.md in Nodedge for setup.

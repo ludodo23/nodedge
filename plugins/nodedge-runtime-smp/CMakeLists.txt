@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.24)
+project(NodedgeSmpHost LANGUAGES CXX)
+find_package(cadence CONFIG REQUIRED)
+find_package(nlohmann_json CONFIG REQUIRED)
+add_executable(nodedge-smp-cadence main.cpp host.cpp ../nodedge-runtime-cadence/kernel.cpp)
+target_compile_features(nodedge-smp-cadence PRIVATE cxx_std_20)
+target_link_libraries(nodedge-smp-cadence PRIVATE cadence::runtime nlohmann_json::nlohmann_json)
+install(TARGETS nodedge-smp-cadence)

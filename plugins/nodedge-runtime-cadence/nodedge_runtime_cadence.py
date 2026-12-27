@@ -79,16 +79,40 @@ def edit(parent, path):
     return dialog.saved
 
 
+def modules_for(config):
+    modules = json.loads(os.environ["NODEDGE_CADENCE_MODULES"])
+    return [trusted(modules[key]) for key in config["modules"]]
+
+
+def live_project(config):
+    from nodedge_runtime_smp import LiveProject
+
+    return LiveProject(
+        config, trusted(os.environ["NODEDGE_SMP_CADENCE_HOST"]), modules_for(config)
+    )
+
+
+def live(parent, config):
+    from nodedge_runtime_smp import Session
+
+    dialog = Session(live_project(config), parent)
+    dialog.exec()
+
+
 @plugin.runtime(
-    "cadence", title="Cadence SMP", version="0.1.0", backends=("thread",), editor=edit
+    "cadence",
+    title="Cadence SMP",
+    version="0.2.0",
+    backends=("thread",),
+    editor=edit,
+    live=live,
 )
 class Cadence:
     def __init__(self, config):
         self.xml = documents(config)
         self.units = config["fields"].copy()
         self.command = trusted(os.environ["NODEDGE_CADENCE"])
-        modules = json.loads(os.environ["NODEDGE_CADENCE_MODULES"])
-        self.modules = [trusted(modules[key]) for key in config["modules"]]
+        self.modules = modules_for(config)
         self.process = None
 
     def samples(self, cancel):
