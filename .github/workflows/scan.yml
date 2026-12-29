@@ -1,8 +1,9 @@
 name: Scan code with CodeQL
 
 on:
-  push:
+  pull_request:
     branches: [main]
+    types: [closed]
 #  schedule:
 #    #        ┌───────────── minute (0 - 59)
 #    #        │  ┌───────────── hour (0 - 23)
@@ -17,6 +18,7 @@ on:
 
 jobs:
   scan:
+    if: github.event.pull_request.merged == true
     runs-on: ubuntu-latest
 
     permissions:
